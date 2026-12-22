@@ -1,0 +1,42 @@
+[
+  {
+    "id": "euro-semicolon-mfi",
+    "name": "European Semicolon Plastometer & Dart Export",
+    "instrument": "ZwickRoell Mflow / Falling Dart (EU Locale)",
+    "projectId": "pcr30-film",
+    "description": "Semicolon-delimited export with # metadata preamble and European comma decimals (0,94; 258,4) that triggers 'single channel error' in naive comma-CSV uploaders.",
+    "rawText": "# Instrument: ZwickRoell Mflow Plastometer + Ceast Dart\n# Lab: Frankfurt Polymer Center\n# Test Method: ISO 1133 (190 C / 2.16 kg) & ASTM D1709\nSample_ID;Melt_Flow_Index (g/10 min);Dart_Impact (g);Haze (%)\nPCR-30 v1;1,08;246,2;13,4\nR-02;0,94;263,5;12,7\nR-05;0,98;258,4;13,1\nR-09;1,01;261,8;13,0\n"
+  },
+  {
+    "id": "drifted-headers-units",
+    "name": "Drifted Headers, Embedded Units & Censored Values",
+    "instrument": "Custom QC Bench LIMS Export",
+    "projectId": "pcr30-film",
+    "description": "Renamed columns (Exp_Code, MeltFlow_190C, Dart_Impact_grams, Haze_pct), inline unit strings ('262 g', '1.04 g/10min'), and left-censored reading ('<0.5').",
+    "rawText": "Exp_Code,MeltFlow_190C,Dart_Impact_grams,Haze_pct\nR-01,1.12 g/10min,239 g,13.6 %\nR-03,1.04 g/10min,249 g,13.9 %\nR-09,0.99 g/10min,262 g,<0.5\n"
+  },
+  {
+    "id": "rheometer-curve-tsv",
+    "name": "Oscillatory Rheometer Frequency Sweep (TSV Curves)",
+    "instrument": "TA Instruments ARES-G2 Rheometer",
+    "projectId": "pcr30-film",
+    "description": "Tab-delimited multi-point frequency sweep combining Curve X/Y channels (Frequency Hz vs Complex Viscosity Pa*s) with scalar Melt Flow Index across two experiments.",
+    "rawText": "Experiment\tFrequency (Hz)\tComplex Viscosity (Pa*s)\tZero_Shear_Visc (Pa*s)\tMFI (g/10 min)\nPCR-30 v1\t0.1\t8420\t9150\t1.10\nPCR-30 v1\t1.0\t5310\t9150\t1.10\nPCR-30 v1\t10.0\t2140\t9150\t1.10\nPCR-30 v1\t100.0\t640\t9150\t1.10\nR-09\t0.1\t9180\t9840\t0.99\nR-09\t1.0\t5890\t9840\t0.99\nR-09\t10.0\t2390\t9840\t0.99\nR-09\t100.0\t710\t9840\t0.99\n"
+  },
+  {
+    "id": "pcr30-doe-batch",
+    "name": "PCR-30 New DOE Batch (R-10, R-11, R-12)",
+    "instrument": "Pilot Line QC Package",
+    "projectId": "pcr30-film",
+    "description": "Clean comma-CSV adding 3 newly characterized DOE formulations (R-10, R-11, R-12) ready to commit into the live PCR-30 Film Grade project and retrain the GP.",
+    "rawText": "Experiment,Dart impact (g),Melt flow index (g/10 min),Haze (%)\nR-10,264.5,0.96,12.8\nR-11,252.8,1.03,13.4\nR-12,268.2,0.98,12.6\n"
+  },
+  {
+    "id": "pipe-qc-conflict",
+    "name": "Pipe-Delimited QC Export with NaN & Duplicate Row",
+    "instrument": "Plant Historian Pipe Dump",
+    "projectId": "pcr30-film",
+    "description": "Pipe-delimited (|) QC export containing a missing/NaN Haze cell and a duplicate R-05 experiment entry to exercise data quality warnings.",
+    "rawText": "Sample|Dart_Impact|MFI|Haze\nR-05|254.2|0.98|NaN\nR-05|256.1|0.97|13.2\nR-06|215.8|1.25|14.1\n"
+  }
+]

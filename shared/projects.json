@@ -1,0 +1,1355 @@
+{
+  "projects": [
+    {
+      "id": "pcr30-film",
+      "materialFamily": "Packaging Polymers",
+      "name": "PCR-30 Film Grade",
+      "subtitle": "Blown film LLDPE/PCR-PE blend targeting >=30% recycled content, Dart >=250 g, MFI 0.8-1.2, Cost <=$1.45/kg",
+      "specs": [
+        {
+          "id": "spec_pcr_pct",
+          "key": "pcr_pct",
+          "label": "Bio/recycled content",
+          "unit": "%",
+          "operator": ">=",
+          "min": 30,
+          "source": "calculation"
+        },
+        {
+          "id": "spec_mfi",
+          "key": "mfi",
+          "label": "Melt flow index",
+          "unit": "g/10 min",
+          "operator": "range",
+          "min": 0.8,
+          "max": 1.2,
+          "source": "output"
+        },
+        {
+          "id": "spec_dart_impact",
+          "key": "dart_impact",
+          "label": "Dart impact",
+          "unit": "g",
+          "operator": ">=",
+          "min": 250,
+          "source": "output"
+        },
+        {
+          "id": "spec_cost_per_kg",
+          "key": "cost_per_kg",
+          "label": "Raw material cost",
+          "unit": "$/kg",
+          "operator": "<=",
+          "max": 1.45,
+          "source": "calculation"
+        }
+      ],
+      "ingredients": [
+        {
+          "id": "lldpe_c6",
+          "name": "LLDPE, C6",
+          "role": "Base resin",
+          "supplier": "Dow Elite",
+          "lotNumber": "DL-2026-041",
+          "step": "1. Extrusion Blend",
+          "minWt": 25,
+          "maxWt": 75,
+          "attributes": {
+            "cost_per_kg": 1.52,
+            "pcr_pct": 0,
+            "density": 0.918
+          }
+        },
+        {
+          "id": "pcr_pe",
+          "name": "PCR-PE, food-grade",
+          "role": "Recycled resin",
+          "supplier": "CirculenRevive",
+          "lotNumber": "CR-2026-118",
+          "step": "1. Extrusion Blend",
+          "minWt": 0,
+          "maxWt": 55,
+          "attributes": {
+            "cost_per_kg": 1.18,
+            "pcr_pct": 100,
+            "density": 0.925
+          }
+        },
+        {
+          "id": "ldpe",
+          "name": "LDPE",
+          "role": "Processing aid",
+          "supplier": "ExxonMobil LD",
+          "lotNumber": "EM-2026-009",
+          "step": "1. Extrusion Blend",
+          "minWt": 0,
+          "maxWt": 25,
+          "attributes": {
+            "cost_per_kg": 1.48,
+            "pcr_pct": 0,
+            "density": 0.922
+          }
+        },
+        {
+          "id": "slip_mb",
+          "name": "Slip/antiblock masterbatch",
+          "role": "Additive",
+          "supplier": "Ampacet",
+          "lotNumber": "AM-2026-203",
+          "step": "2. Masterbatch Dose",
+          "minWt": 1,
+          "maxWt": 5,
+          "attributes": {
+            "cost_per_kg": 2.65,
+            "pcr_pct": 0,
+            "density": 0.95
+          }
+        },
+        {
+          "id": "ao_mb",
+          "name": "Antioxidant masterbatch",
+          "role": "Stabiliser",
+          "supplier": "BASF Irganox MB",
+          "lotNumber": "BI-2026-077",
+          "step": "2. Masterbatch Dose",
+          "minWt": 0.5,
+          "maxWt": 3,
+          "attributes": {
+            "cost_per_kg": 3.4,
+            "pcr_pct": 0,
+            "density": 0.96
+          }
+        }
+      ],
+      "processParams": [
+        {
+          "id": "melt_temp",
+          "name": "Melt temperature",
+          "unit": "°C",
+          "min": 195,
+          "max": 235,
+          "defaultValue": 215
+        }
+      ],
+      "outputs": [
+        {
+          "id": "dart_impact",
+          "label": "Dart impact",
+          "unit": "g",
+          "higherIsBetter": true
+        },
+        {
+          "id": "mfi",
+          "label": "Melt flow index",
+          "unit": "g/10 min",
+          "targetCenter": 1.0
+        },
+        {
+          "id": "haze",
+          "label": "Haze",
+          "unit": "%",
+          "higherIsBetter": false
+        }
+      ],
+      "calculations": [
+        {
+          "id": "total_wt",
+          "label": "Total",
+          "unit": "wt%",
+          "calcType": "weighted_sum",
+          "formula": "SUM(wt)",
+          "divisor": 1,
+          "solverCompatible": true
+        },
+        {
+          "id": "pcr_pct",
+          "label": "Bio/recycled content",
+          "unit": "%",
+          "calcType": "weighted_sum",
+          "formula": "WEIGHTED_SUM(wt, pcr_pct) / 100",
+          "attributeKey": "pcr_pct",
+          "divisor": 100,
+          "solverCompatible": true
+        },
+        {
+          "id": "cost_per_kg",
+          "label": "Raw material cost",
+          "unit": "$/kg",
+          "calcType": "weighted_sum",
+          "formula": "WEIGHTED_SUM(wt, cost_per_kg) / 100",
+          "attributeKey": "cost_per_kg",
+          "divisor": 100,
+          "solverCompatible": true
+        },
+        {
+          "id": "density",
+          "label": "Composite density",
+          "unit": "g/cm³",
+          "calcType": "weighted_sum",
+          "formula": "WEIGHTED_SUM(wt, density) / 100",
+          "attributeKey": "density",
+          "divisor": 100,
+          "solverCompatible": true
+        },
+        {
+          "id": "cost_efficiency_ratio",
+          "label": "Cost / PCR Ratio (composite)",
+          "unit": "$/kg-PCR",
+          "calcType": "composite",
+          "formula": "IF(pcr_pct > 0, cost_per_kg / (pcr_pct / 100), 0)",
+          "solverCompatible": false
+        }
+      ],
+      "experiments": [
+        {
+          "id": "exp-pcr30-v1",
+          "name": "PCR-30 v1",
+          "stage": "Baseline",
+          "createdBy": "Dr. M. Chen",
+          "createdAt": "2026-01-14",
+          "ingredients": {
+            "lldpe_c6": 54,
+            "pcr_pe": 32,
+            "ldpe": 10,
+            "slip_mb": 2.5,
+            "ao_mb": 1.5
+          },
+          "processParams": {
+            "melt_temp": 218
+          },
+          "outputs": {
+            "dart_impact": 244.7,
+            "mfi": 1.1,
+            "haze": 13.5
+          },
+          "notes": "Initial PCR-30 blown film baseline; slightly below Dart spec (244.7 vs 250 g) and marginally over $1.45/kg."
+        },
+        {
+          "id": "exp-pf-2022-114",
+          "name": "PF-2022-114",
+          "stage": "Validated",
+          "createdBy": "K. Patel",
+          "createdAt": "2022-11-08",
+          "ingredients": {
+            "lldpe_c6": 68,
+            "pcr_pe": 18,
+            "ldpe": 11,
+            "slip_mb": 2.0,
+            "ao_mb": 1.0
+          },
+          "processParams": {
+            "melt_temp": 212
+          },
+          "outputs": {
+            "dart_impact": 278.7,
+            "mfi": 1.01,
+            "haze": 11.5
+          },
+          "notes": "Legacy virgin-rich film grade; strong impact strength but only 18% PCR."
+        },
+        {
+          "id": "exp-pf-2023-031",
+          "name": "PF-2023-031",
+          "stage": "Validated",
+          "createdBy": "K. Patel",
+          "createdAt": "2023-03-19",
+          "ingredients": {
+            "lldpe_c6": 58,
+            "pcr_pe": 28,
+            "ldpe": 10.5,
+            "slip_mb": 2.2,
+            "ao_mb": 1.3
+          },
+          "processParams": {
+            "melt_temp": 215
+          },
+          "outputs": {
+            "dart_impact": 255.9,
+            "mfi": 1.06,
+            "haze": 12.8
+          },
+          "notes": "2023 mid-PCR qualification run; passes Dart and MFI but falls 2% short of 30% PCR target."
+        },
+        {
+          "id": "exp-pf-2023-087",
+          "name": "PF-2023-087",
+          "stage": "Validated",
+          "createdBy": "L. Alvarez",
+          "createdAt": "2023-09-27",
+          "ingredients": {
+            "lldpe_c6": 46,
+            "pcr_pe": 42,
+            "ldpe": 8.5,
+            "slip_mb": 2.3,
+            "ao_mb": 1.2
+          },
+          "processParams": {
+            "melt_temp": 220
+          },
+          "outputs": {
+            "dart_impact": 219.3,
+            "mfi": 1.15,
+            "haze": 14.7
+          },
+          "notes": "High-PCR trial; cost drops to $1.39/kg but Dart impact drops sharply above 40% PCR."
+        },
+        {
+          "id": "exp-r01",
+          "name": "R-01",
+          "stage": "DOE",
+          "createdBy": "Dr. M. Chen",
+          "createdAt": "2026-01-22",
+          "ingredients": {
+            "lldpe_c6": 50,
+            "pcr_pe": 35,
+            "ldpe": 12,
+            "slip_mb": 2.0,
+            "ao_mb": 1.0
+          },
+          "processParams": {
+            "melt_temp": 214
+          },
+          "outputs": {
+            "dart_impact": 236.8,
+            "mfi": 1.11,
+            "haze": 13.7
+          },
+          "notes": "DOE corner 1: elevated LDPE aids bubble stability but depresses Dart impact."
+        },
+        {
+          "id": "exp-r02",
+          "name": "R-02",
+          "stage": "DOE",
+          "createdBy": "Dr. M. Chen",
+          "createdAt": "2026-01-24",
+          "ingredients": {
+            "lldpe_c6": 60,
+            "pcr_pe": 30,
+            "ldpe": 6.5,
+            "slip_mb": 2.0,
+            "ao_mb": 1.5
+          },
+          "processParams": {
+            "melt_temp": 208
+          },
+          "outputs": {
+            "dart_impact": 261.9,
+            "mfi": 0.97,
+            "haze": 12.9
+          },
+          "notes": "DOE corner 2: passes Dart (261.9 g), MFI (0.97), and 30% PCR, but raw material cost is $1.466/kg."
+        },
+        {
+          "id": "exp-r03",
+          "name": "R-03",
+          "stage": "DOE",
+          "createdBy": "Dr. M. Chen",
+          "createdAt": "2026-01-28",
+          "ingredients": {
+            "lldpe_c6": 52,
+            "pcr_pe": 38,
+            "ldpe": 6.5,
+            "slip_mb": 1.8,
+            "ao_mb": 1.7
+          },
+          "processParams": {
+            "melt_temp": 211
+          },
+          "outputs": {
+            "dart_impact": 246.3,
+            "mfi": 1.02,
+            "haze": 13.8
+          },
+          "notes": "DOE center-high PCR: hits cost ($1.440/kg) and MFI (1.02), just 3.7 g short on Dart."
+        },
+        {
+          "id": "exp-r04",
+          "name": "R-04",
+          "stage": "DOE",
+          "createdBy": "S. Lindqvist",
+          "createdAt": "2026-02-02",
+          "ingredients": {
+            "lldpe_c6": 44,
+            "pcr_pe": 46,
+            "ldpe": 6.0,
+            "slip_mb": 2.5,
+            "ao_mb": 1.5
+          },
+          "processParams": {
+            "melt_temp": 224
+          },
+          "outputs": {
+            "dart_impact": 209.8,
+            "mfi": 1.18,
+            "haze": 15.3
+          },
+          "notes": "DOE high PCR / high melt temp; gel formation reduces Dart impact."
+        },
+        {
+          "id": "exp-r05",
+          "name": "R-05",
+          "stage": "DOE",
+          "createdBy": "S. Lindqvist",
+          "createdAt": "2026-02-05",
+          "ingredients": {
+            "lldpe_c6": 56,
+            "pcr_pe": 33,
+            "ldpe": 8.0,
+            "slip_mb": 1.5,
+            "ao_mb": 1.5
+          },
+          "processParams": {
+            "melt_temp": 205
+          },
+          "outputs": {
+            "dart_impact": 255.0,
+            "mfi": 0.97,
+            "haze": 13.2
+          },
+          "notes": "DOE low-slip / cooler die run; meets Dart (255 g) and PCR (33%), cost is $1.450/kg right on boundary."
+        },
+        {
+          "id": "exp-r06",
+          "name": "R-06",
+          "stage": "DOE",
+          "createdBy": "S. Lindqvist",
+          "createdAt": "2026-02-09",
+          "ingredients": {
+            "lldpe_c6": 48,
+            "pcr_pe": 32,
+            "ldpe": 16.5,
+            "slip_mb": 2.5,
+            "ao_mb": 1.0
+          },
+          "processParams": {
+            "melt_temp": 228
+          },
+          "outputs": {
+            "dart_impact": 216.1,
+            "mfi": 1.26,
+            "haze": 14.0
+          },
+          "notes": "High LDPE + high melt temperature; exceeds MFI upper spec (1.26 > 1.20)."
+        },
+        {
+          "id": "exp-r09",
+          "name": "R-09",
+          "stage": "DOE",
+          "createdBy": "Dr. M. Chen",
+          "createdAt": "2026-02-14",
+          "ingredients": {
+            "lldpe_c6": 58,
+            "pcr_pe": 35,
+            "ldpe": 4.2,
+            "slip_mb": 1.2,
+            "ao_mb": 1.6
+          },
+          "processParams": {
+            "melt_temp": 210
+          },
+          "outputs": {
+            "dart_impact": 260.8,
+            "mfi": 0.99,
+            "haze": 13.1
+          },
+          "notes": "Targeted low-LDPE / optimized AO run; meets all 4 specs simultaneously ($1.443/kg, 35% PCR, 260.8 g Dart, 0.99 MFI)."
+        }
+      ]
+    },
+    {
+      "id": "ht-grease",
+      "materialFamily": "Industrial Lubricants",
+      "name": "High-Temp Lithium Complex Grease",
+      "subtitle": "NLGI 2 synthetic-blend bearing grease targeting Dropping Pt >=280 °C, Pen 265-295, RPVOT >=400 h, Cost <=$4.20/kg",
+      "specs": [
+        {
+          "id": "spec_dropping_point",
+          "key": "dropping_point",
+          "label": "Dropping point",
+          "unit": "°C",
+          "operator": ">=",
+          "min": 280,
+          "source": "output"
+        },
+        {
+          "id": "spec_worked_pen",
+          "key": "worked_pen",
+          "label": "Worked penetration (60x)",
+          "unit": "0.1 mm",
+          "operator": "range",
+          "min": 265,
+          "max": 295,
+          "source": "output"
+        },
+        {
+          "id": "spec_oxidation_h",
+          "key": "oxidation_h",
+          "label": "RPVOT oxidation stability",
+          "unit": "h",
+          "operator": ">=",
+          "min": 400,
+          "source": "output"
+        },
+        {
+          "id": "spec_grease_cost",
+          "key": "cost_per_kg",
+          "label": "Raw material cost",
+          "unit": "$/kg",
+          "operator": "<=",
+          "max": 4.2,
+          "source": "calculation"
+        }
+      ],
+      "ingredients": [
+        {
+          "id": "group3_oil",
+          "name": "Group III Base Oil (6 cSt)",
+          "role": "Base oil",
+          "supplier": "SK Yubase",
+          "lotNumber": "YB-2026-012",
+          "step": "1. Base Oil Blend",
+          "minWt": 20,
+          "maxWt": 70,
+          "attributes": {
+            "cost_per_kg": 2.15,
+            "synth_pct": 0,
+            "visc_40c": 32
+          }
+        },
+        {
+          "id": "pao6",
+          "name": "PAO-6 Polyalphaolefin",
+          "role": "Synthetic base oil",
+          "supplier": "Chevron Phillips",
+          "lotNumber": "CP-2026-088",
+          "step": "1. Base Oil Blend",
+          "minWt": 5,
+          "maxWt": 55,
+          "attributes": {
+            "cost_per_kg": 4.85,
+            "synth_pct": 100,
+            "visc_40c": 31
+          }
+        },
+        {
+          "id": "synth_ester",
+          "name": "Trimethylolpropane Ester",
+          "role": "Co-base ester",
+          "supplier": "Cargill Priolube",
+          "lotNumber": "PR-2026-044",
+          "step": "1. Base Oil Blend",
+          "minWt": 0,
+          "maxWt": 20,
+          "attributes": {
+            "cost_per_kg": 6.2,
+            "synth_pct": 100,
+            "visc_40c": 46
+          }
+        },
+        {
+          "id": "li_12hsa",
+          "name": "Lithium 12-HSA Soap",
+          "role": "Thickener",
+          "supplier": "Vertellus",
+          "lotNumber": "VT-2026-109",
+          "step": "2. Saponification",
+          "minWt": 8,
+          "maxWt": 20,
+          "attributes": {
+            "cost_per_kg": 7.4,
+            "synth_pct": 0,
+            "visc_40c": 0
+          }
+        },
+        {
+          "id": "complexing_acid",
+          "name": "Azelaic Complexing Acid",
+          "role": "Complexing agent",
+          "supplier": "Emery Oleochemicals",
+          "lotNumber": "EM-2026-051",
+          "step": "2. Saponification",
+          "minWt": 1,
+          "maxWt": 6,
+          "attributes": {
+            "cost_per_kg": 8.9,
+            "synth_pct": 0,
+            "visc_40c": 0
+          }
+        },
+        {
+          "id": "ao_pack",
+          "name": "High-Temp Amine/Phenolic AO Pack",
+          "role": "Additive",
+          "supplier": "Vanderbilt Vanlube",
+          "lotNumber": "VL-2026-019",
+          "step": "3. Finishing Mill",
+          "minWt": 0.5,
+          "maxWt": 4,
+          "attributes": {
+            "cost_per_kg": 12.5,
+            "synth_pct": 0,
+            "visc_40c": 0
+          }
+        }
+      ],
+      "processParams": [
+        {
+          "id": "cook_temp",
+          "name": "Peak cook temperature",
+          "unit": "°C",
+          "min": 195,
+          "max": 225,
+          "defaultValue": 210
+        }
+      ],
+      "outputs": [
+        {
+          "id": "dropping_point",
+          "label": "Dropping point",
+          "unit": "°C",
+          "higherIsBetter": true
+        },
+        {
+          "id": "worked_pen",
+          "label": "Worked penetration (60x)",
+          "unit": "0.1 mm",
+          "targetCenter": 280
+        },
+        {
+          "id": "oxidation_h",
+          "label": "RPVOT oxidation stability",
+          "unit": "h",
+          "higherIsBetter": true
+        }
+      ],
+      "calculations": [
+        {
+          "id": "total_wt",
+          "label": "Total",
+          "unit": "wt%",
+          "calcType": "weighted_sum",
+          "formula": "SUM(wt)",
+          "divisor": 1,
+          "solverCompatible": true
+        },
+        {
+          "id": "cost_per_kg",
+          "label": "Raw material cost",
+          "unit": "$/kg",
+          "calcType": "weighted_sum",
+          "formula": "WEIGHTED_SUM(wt, cost_per_kg) / 100",
+          "attributeKey": "cost_per_kg",
+          "divisor": 100,
+          "solverCompatible": true
+        },
+        {
+          "id": "synth_pct",
+          "label": "Synthetic oil content",
+          "unit": "%",
+          "calcType": "weighted_sum",
+          "formula": "WEIGHTED_SUM(wt, synth_pct) / 100",
+          "attributeKey": "synth_pct",
+          "divisor": 100,
+          "solverCompatible": true
+        },
+        {
+          "id": "thickener_ratio",
+          "label": "Soap / Complexing Ratio",
+          "unit": "ratio",
+          "calcType": "composite",
+          "formula": "IF(complexing_acid > 0, li_12hsa / complexing_acid, 0)",
+          "solverCompatible": false
+        }
+      ],
+      "experiments": [
+        {
+          "id": "exp-gr-21-044",
+          "name": "GR-21-044",
+          "stage": "Validated",
+          "createdBy": "R. Bodie",
+          "createdAt": "2021-08-12",
+          "ingredients": {
+            "group3_oil": 64,
+            "pao6": 15,
+            "synth_ester": 4,
+            "li_12hsa": 13.0,
+            "complexing_acid": 2.5,
+            "ao_pack": 1.5
+          },
+          "processParams": {
+            "cook_temp": 208
+          },
+          "outputs": {
+            "dropping_point": 270.3,
+            "worked_pen": 291.1,
+            "oxidation_h": 336.7
+          },
+          "notes": "2021 mineral-heavy baseline; economical ($3.66/kg) but misses Dropping Point and Oxidation."
+        },
+        {
+          "id": "exp-gr-22-109",
+          "name": "GR-22-109",
+          "stage": "Validated",
+          "createdBy": "R. Bodie",
+          "createdAt": "2022-10-03",
+          "ingredients": {
+            "group3_oil": 56,
+            "pao6": 22,
+            "synth_ester": 5,
+            "li_12hsa": 12.5,
+            "complexing_acid": 3.0,
+            "ao_pack": 1.5
+          },
+          "processParams": {
+            "cook_temp": 211
+          },
+          "outputs": {
+            "dropping_point": 277.0,
+            "worked_pen": 290.2,
+            "oxidation_h": 366.7
+          },
+          "notes": "2022 PAO step-up; improved oxidation life but still under 280 °C dropping point."
+        },
+        {
+          "id": "exp-gr-23-017",
+          "name": "GR-23-017",
+          "stage": "Validated",
+          "createdBy": "E. Novak",
+          "createdAt": "2023-04-18",
+          "ingredients": {
+            "group3_oil": 38,
+            "pao6": 34,
+            "synth_ester": 9,
+            "li_12hsa": 13.5,
+            "complexing_acid": 3.5,
+            "ao_pack": 2.0
+          },
+          "processParams": {
+            "cook_temp": 212
+          },
+          "outputs": {
+            "dropping_point": 288.7,
+            "worked_pen": 278.4,
+            "oxidation_h": 466.3
+          },
+          "notes": "Premium synthetic grade; clears all performance specs cleanly but costs $4.58/kg."
+        },
+        {
+          "id": "exp-gr-24-061",
+          "name": "GR-24-061",
+          "stage": "Validated",
+          "createdBy": "E. Novak",
+          "createdAt": "2024-07-22",
+          "ingredients": {
+            "group3_oil": 48,
+            "pao6": 26,
+            "synth_ester": 6,
+            "li_12hsa": 14.5,
+            "complexing_acid": 3.8,
+            "ao_pack": 1.7
+          },
+          "processParams": {
+            "cook_temp": 216
+          },
+          "outputs": {
+            "dropping_point": 289.4,
+            "worked_pen": 272.0,
+            "oxidation_h": 396.3
+          },
+          "notes": "Higher thickener cut; great dropping point (289 °C) and NLGI 2 stiffness, oxidation 3.7 h shy of 400 h."
+        },
+        {
+          "id": "exp-gr-26-008",
+          "name": "GR-26-008",
+          "stage": "Baseline",
+          "createdBy": "R. Bodie",
+          "createdAt": "2026-01-19",
+          "ingredients": {
+            "group3_oil": 54,
+            "pao6": 22,
+            "synth_ester": 5,
+            "li_12hsa": 13.8,
+            "complexing_acid": 3.4,
+            "ao_pack": 1.8
+          },
+          "processParams": {
+            "cook_temp": 210
+          },
+          "outputs": {
+            "dropping_point": 283.6,
+            "worked_pen": 280.1,
+            "oxidation_h": 388.4
+          },
+          "notes": "2026 cost-down baseline ($4.09/kg); hits Dropping Pt and Pen, misses Oxidation by 11.6 h."
+        },
+        {
+          "id": "exp-gr-26-011",
+          "name": "GR-26-011",
+          "stage": "DOE",
+          "createdBy": "R. Bodie",
+          "createdAt": "2026-02-04",
+          "ingredients": {
+            "group3_oil": 50,
+            "pao6": 24,
+            "synth_ester": 7,
+            "li_12hsa": 12.8,
+            "complexing_acid": 3.8,
+            "ao_pack": 2.4
+          },
+          "processParams": {
+            "cook_temp": 213
+          },
+          "outputs": {
+            "dropping_point": 286.4,
+            "worked_pen": 283.7,
+            "oxidation_h": 448.9
+          },
+          "notes": "AO-boosted trial; strong oxidation (449 h) and dropping point, cost marginally high at $4.26/kg."
+        },
+        {
+          "id": "exp-gr-26-014",
+          "name": "GR-26-014",
+          "stage": "DOE",
+          "createdBy": "R. Bodie",
+          "createdAt": "2026-02-16",
+          "ingredients": {
+            "group3_oil": 52,
+            "pao6": 23,
+            "synth_ester": 6,
+            "li_12hsa": 13.5,
+            "complexing_acid": 3.5,
+            "ao_pack": 2.0
+          },
+          "processParams": {
+            "cook_temp": 212
+          },
+          "outputs": {
+            "dropping_point": 284.8,
+            "worked_pen": 281.0,
+            "oxidation_h": 411.5
+          },
+          "notes": "Balanced synthetic-hybrid grease meeting all 4 targets ($4.17/kg, 284.8 °C, 281 pen, 411.5 h)."
+        }
+      ]
+    },
+    {
+      "id": "low-voc-coating",
+      "materialFamily": "Architectural Coatings",
+      "name": "Low-VOC Architectural Matte Coating",
+      "subtitle": "Interior matte acrylic emulsion targeting VOC <=50 g/L, Contrast >=96%, Scrub >=1200 cycles, Cost <=$2.35/kg",
+      "specs": [
+        {
+          "id": "spec_voc",
+          "key": "voc_g_l",
+          "label": "Calculated VOC",
+          "unit": "g/L",
+          "operator": "<=",
+          "max": 50,
+          "source": "calculation"
+        },
+        {
+          "id": "spec_contrast",
+          "key": "contrast_ratio",
+          "label": "Contrast ratio (opacity)",
+          "unit": "%",
+          "operator": ">=",
+          "min": 96,
+          "source": "output"
+        },
+        {
+          "id": "spec_scrub",
+          "key": "scrub_cycles",
+          "label": "ASTM D2486 scrub resistance",
+          "unit": "cycles",
+          "operator": ">=",
+          "min": 1200,
+          "source": "output"
+        },
+        {
+          "id": "spec_coating_cost",
+          "key": "cost_per_kg",
+          "label": "Raw material cost",
+          "unit": "$/kg",
+          "operator": "<=",
+          "max": 2.35,
+          "source": "calculation"
+        }
+      ],
+      "ingredients": [
+        {
+          "id": "acrylic_emulsion",
+          "name": "Zero-VOC Acrylic Emulsion (50% solids)",
+          "role": "Binder",
+          "supplier": "Dow Primal",
+          "lotNumber": "DP-2026-301",
+          "step": "2. Letdown",
+          "minWt": 22,
+          "maxWt": 45,
+          "attributes": {
+            "cost_per_kg": 3.1,
+            "voc_g_l": 25,
+            "solids_pct": 50
+          }
+        },
+        {
+          "id": "tio2_rutile",
+          "name": "TiO2 Rutile Slurry Grade",
+          "role": "Primary pigment",
+          "supplier": "Chemours Ti-Pure",
+          "lotNumber": "TP-2026-084",
+          "step": "1. Grind",
+          "minWt": 10,
+          "maxWt": 28,
+          "attributes": {
+            "cost_per_kg": 3.95,
+            "voc_g_l": 0,
+            "solids_pct": 100
+          }
+        },
+        {
+          "id": "caco3_extender",
+          "name": "Precipitated CaCO3 Extender",
+          "role": "Extender",
+          "supplier": "Omya Omyacarb",
+          "lotNumber": "OM-2026-112",
+          "step": "1. Grind",
+          "minWt": 10,
+          "maxWt": 35,
+          "attributes": {
+            "cost_per_kg": 0.42,
+            "voc_g_l": 0,
+            "solids_pct": 100
+          }
+        },
+        {
+          "id": "coalescent",
+          "name": "Low-VOC Ester Coalescent",
+          "role": "Coalescent",
+          "supplier": "Eastman Optifilm",
+          "lotNumber": "EO-2026-022",
+          "step": "2. Letdown",
+          "minWt": 0.5,
+          "maxWt": 4,
+          "attributes": {
+            "cost_per_kg": 4.6,
+            "voc_g_l": 1850,
+            "solids_pct": 0
+          }
+        },
+        {
+          "id": "dispersant",
+          "name": "Polycarboxylate Dispersant",
+          "role": "Additive",
+          "supplier": "BYK Disperbyk",
+          "lotNumber": "BK-2026-067",
+          "step": "1. Grind",
+          "minWt": 0.5,
+          "maxWt": 3,
+          "attributes": {
+            "cost_per_kg": 5.2,
+            "voc_g_l": 120,
+            "solids_pct": 40
+          }
+        },
+        {
+          "id": "deionized_water",
+          "name": "Deionized Water",
+          "role": "Carrier",
+          "supplier": "In-House DI",
+          "lotNumber": "DI-2026-001",
+          "step": "1. Grind",
+          "minWt": 15,
+          "maxWt": 40,
+          "attributes": {
+            "cost_per_kg": 0.05,
+            "voc_g_l": 0,
+            "solids_pct": 0
+          }
+        }
+      ],
+      "processParams": [
+        {
+          "id": "grind_rpm",
+          "name": "Cowles dispersion speed",
+          "unit": "RPM",
+          "min": 1200,
+          "max": 2400,
+          "defaultValue": 1800
+        }
+      ],
+      "outputs": [
+        {
+          "id": "contrast_ratio",
+          "label": "Contrast ratio (opacity)",
+          "unit": "%",
+          "higherIsBetter": true
+        },
+        {
+          "id": "scrub_cycles",
+          "label": "ASTM D2486 scrub resistance",
+          "unit": "cycles",
+          "higherIsBetter": true
+        }
+      ],
+      "calculations": [
+        {
+          "id": "total_wt",
+          "label": "Total",
+          "unit": "wt%",
+          "calcType": "weighted_sum",
+          "formula": "SUM(wt)",
+          "divisor": 1,
+          "solverCompatible": true
+        },
+        {
+          "id": "cost_per_kg",
+          "label": "Raw material cost",
+          "unit": "$/kg",
+          "calcType": "weighted_sum",
+          "formula": "WEIGHTED_SUM(wt, cost_per_kg) / 100",
+          "attributeKey": "cost_per_kg",
+          "divisor": 100,
+          "solverCompatible": true
+        },
+        {
+          "id": "voc_g_l",
+          "label": "Calculated VOC",
+          "unit": "g/L",
+          "calcType": "weighted_sum",
+          "formula": "WEIGHTED_SUM(wt, voc_g_l) / 100",
+          "attributeKey": "voc_g_l",
+          "divisor": 100,
+          "solverCompatible": true
+        },
+        {
+          "id": "solids_pct",
+          "label": "Total solids",
+          "unit": "%",
+          "calcType": "weighted_sum",
+          "formula": "WEIGHTED_SUM(wt, solids_pct) / 100",
+          "attributeKey": "solids_pct",
+          "divisor": 100,
+          "solverCompatible": true
+        },
+        {
+          "id": "pigment_binder_ratio",
+          "label": "Pigment / Binder Ratio",
+          "unit": "ratio",
+          "calcType": "composite",
+          "formula": "IF(acrylic_emulsion > 0, (tio2_rutile + caco3_extender) / (acrylic_emulsion * 0.5), 0)",
+          "solverCompatible": false
+        }
+      ],
+      "experiments": [
+        {
+          "id": "exp-ct-01",
+          "name": "CT-01",
+          "stage": "Baseline",
+          "createdBy": "A. Kowalski",
+          "createdAt": "2026-01-11",
+          "ingredients": {
+            "acrylic_emulsion": 30,
+            "tio2_rutile": 18,
+            "caco3_extender": 24,
+            "coalescent": 2.4,
+            "dispersant": 1.1,
+            "deionized_water": 24.5
+          },
+          "processParams": {
+            "grind_rpm": 1700
+          },
+          "outputs": {
+            "contrast_ratio": 96.2,
+            "scrub_cycles": 1164.8
+          },
+          "notes": "Baseline matte paint; VOC 53.2 g/L exceeds 50 g/L regulatory cap and scrub slightly below 1200."
+        },
+        {
+          "id": "exp-ct-02",
+          "name": "CT-02",
+          "stage": "DOE",
+          "createdBy": "A. Kowalski",
+          "createdAt": "2026-01-16",
+          "ingredients": {
+            "acrylic_emulsion": 36,
+            "tio2_rutile": 16,
+            "caco3_extender": 22,
+            "coalescent": 1.6,
+            "dispersant": 1.0,
+            "deionized_water": 23.4
+          },
+          "processParams": {
+            "grind_rpm": 1800
+          },
+          "outputs": {
+            "contrast_ratio": 95.1,
+            "scrub_cycles": 1229.0
+          },
+          "notes": "Lower TiO2 / lower coalescent; passes VOC and scrub, misses 96% opacity."
+        },
+        {
+          "id": "exp-ct-03",
+          "name": "CT-03",
+          "stage": "DOE",
+          "createdBy": "A. Kowalski",
+          "createdAt": "2026-01-21",
+          "ingredients": {
+            "acrylic_emulsion": 40,
+            "tio2_rutile": 25,
+            "caco3_extender": 12,
+            "coalescent": 2.0,
+            "dispersant": 1.5,
+            "deionized_water": 19.5
+          },
+          "processParams": {
+            "grind_rpm": 2000
+          },
+          "outputs": {
+            "contrast_ratio": 98.8,
+            "scrub_cycles": 1497.0
+          },
+          "notes": "High binder + high TiO2; excellent hiding and scrub, but raw material cost is $2.46/kg."
+        },
+        {
+          "id": "exp-ct-04",
+          "name": "CT-04",
+          "stage": "DOE",
+          "createdBy": "N. Gupta",
+          "createdAt": "2026-01-27",
+          "ingredients": {
+            "acrylic_emulsion": 28,
+            "tio2_rutile": 22,
+            "caco3_extender": 20,
+            "coalescent": 1.2,
+            "dispersant": 1.2,
+            "deionized_water": 27.6
+          },
+          "processParams": {
+            "grind_rpm": 1850
+          },
+          "outputs": {
+            "contrast_ratio": 97.9,
+            "scrub_cycles": 1033.6
+          },
+          "notes": "Very low VOC (30.6 g/L) and great opacity, but low binder + low coalescent hurts scrub resistance."
+        },
+        {
+          "id": "exp-ct-05",
+          "name": "CT-05",
+          "stage": "DOE",
+          "createdBy": "N. Gupta",
+          "createdAt": "2026-02-01",
+          "ingredients": {
+            "acrylic_emulsion": 33,
+            "tio2_rutile": 20,
+            "caco3_extender": 19,
+            "coalescent": 1.9,
+            "dispersant": 1.1,
+            "deionized_water": 25.0
+          },
+          "processParams": {
+            "grind_rpm": 1900
+          },
+          "outputs": {
+            "contrast_ratio": 97.0,
+            "scrub_cycles": 1235.3
+          },
+          "notes": "Balanced matte candidate; passes all 4 specs ($2.05/kg, 44.7 g/L VOC, 97.0% contrast, 1235 cycles)."
+        },
+        {
+          "id": "exp-ct-06",
+          "name": "CT-06",
+          "stage": "DOE",
+          "createdBy": "N. Gupta",
+          "createdAt": "2026-02-06",
+          "ingredients": {
+            "acrylic_emulsion": 32,
+            "tio2_rutile": 17,
+            "caco3_extender": 26,
+            "coalescent": 2.6,
+            "dispersant": 0.9,
+            "deionized_water": 21.5
+          },
+          "processParams": {
+            "grind_rpm": 1650
+          },
+          "outputs": {
+            "contrast_ratio": 95.7,
+            "scrub_cycles": 1202.2
+          },
+          "notes": "High coalescent rescues scrub at 26% extender, but VOC climbs to 57.2 g/L."
+        },
+        {
+          "id": "exp-ct-07",
+          "name": "CT-07",
+          "stage": "DOE",
+          "createdBy": "A. Kowalski",
+          "createdAt": "2026-02-11",
+          "ingredients": {
+            "acrylic_emulsion": 35,
+            "tio2_rutile": 22,
+            "caco3_extender": 16,
+            "coalescent": 1.5,
+            "dispersant": 1.4,
+            "deionized_water": 24.1
+          },
+          "processParams": {
+            "grind_rpm": 2100
+          },
+          "outputs": {
+            "contrast_ratio": 97.9,
+            "scrub_cycles": 1285.2
+          },
+          "notes": "High-shear dispersion boosts contrast and scrub while keeping VOC well below cap (38.2 g/L)."
+        },
+        {
+          "id": "exp-ct-08",
+          "name": "CT-08",
+          "stage": "Validated",
+          "createdBy": "A. Kowalski",
+          "createdAt": "2026-02-17",
+          "ingredients": {
+            "acrylic_emulsion": 34,
+            "tio2_rutile": 21,
+            "caco3_extender": 18,
+            "coalescent": 1.8,
+            "dispersant": 1.2,
+            "deionized_water": 24.0
+          },
+          "processParams": {
+            "grind_rpm": 1900
+          },
+          "outputs": {
+            "contrast_ratio": 97.4,
+            "scrub_cycles": 1260.6
+          },
+          "notes": "Validated low-VOC matte formulation clearing all 4 targets with comfortable margins."
+        }
+      ]
+    }
+  ],
+  "solverFailurePresets": [
+    {
+      "id": "preset-kb1-zero-ingredient",
+      "title": "KB Issue #1: Zero/Blank Ingredient Frozen",
+      "kbIssue": "KB Issue 1: Blank or Zero Ingredient Amounts",
+      "description": "PCR-PE starts at 0 wt% (unseeded). Uncountable's constraint solver holds blank/zero ingredients frozen at 0, blocking the >=30% PCR target until seeded.",
+      "projectId": "pcr30-film",
+      "experimentId": "exp-pcr30-v1",
+      "ingredientOverrides": {
+        "lldpe_c6": 74,
+        "pcr_pe": 0,
+        "ldpe": 22,
+        "slip_mb": 2.5,
+        "ao_mb": 1.5
+      },
+      "ingredientLocks": {},
+      "calcConstraints": [
+        {
+          "id": "c-total",
+          "calcId": "total_wt",
+          "op": "=",
+          "target": 100
+        },
+        {
+          "id": "c-pcr",
+          "calcId": "pcr_pct",
+          "op": ">=",
+          "target": 30
+        }
+      ]
+    },
+    {
+      "id": "preset-kb2-overconstrained-dof",
+      "title": "KB Issue #2: Over-Constrained Degrees of Freedom",
+      "kbIssue": "KB Issue 2: Over-Constrained System (Insufficient Degrees of Freedom)",
+      "description": "Three ingredients (LDPE, Slip MB, AO MB) are locked leaving only 2 adjustable resins, while 3 simultaneous equality calculation locks demand 3 degrees of freedom (DOF = -1).",
+      "projectId": "pcr30-film",
+      "experimentId": "exp-pcr30-v1",
+      "ingredientLocks": {
+        "ldpe": { "ingredientId": "ldpe", "locked": true },
+        "slip_mb": { "ingredientId": "slip_mb", "locked": true },
+        "ao_mb": { "ingredientId": "ao_mb", "locked": true }
+      },
+      "calcConstraints": [
+        {
+          "id": "c-total",
+          "calcId": "total_wt",
+          "op": "=",
+          "target": 100
+        },
+        {
+          "id": "c-pcr",
+          "calcId": "pcr_pct",
+          "op": "=",
+          "target": 35
+        },
+        {
+          "id": "c-cost",
+          "calcId": "cost_per_kg",
+          "op": "=",
+          "target": 1.45
+        }
+      ]
+    },
+    {
+      "id": "preset-kb3-hidden-lock",
+      "title": "KB Issue #3: Hidden Calculation Lock Conflict",
+      "kbIssue": "KB Issue 3: Hidden Calculation Lock Conflict",
+      "description": "A hidden density lock (<= 0.920 g/cm³) silently conflicts with the visible >= 35% PCR-PE requirement because PCR-PE density (0.925) plus masterbatches push minimum composite density to 0.9210.",
+      "projectId": "pcr30-film",
+      "experimentId": "exp-pcr30-v1",
+      "ingredientLocks": {},
+      "calcConstraints": [
+        {
+          "id": "c-total",
+          "calcId": "total_wt",
+          "op": "=",
+          "target": 100
+        },
+        {
+          "id": "c-pcr",
+          "calcId": "pcr_pct",
+          "op": ">=",
+          "target": 35
+        },
+        {
+          "id": "c-hidden-density",
+          "calcId": "density",
+          "op": "<=",
+          "target": 0.92,
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "preset-kb6-infeasible-polytope",
+      "title": "KB Issue #6: Mathematically Infeasible Polytope",
+      "kbIssue": "KB Issue 6: Infeasible Polytope (Conflicting Constraint Bounds)",
+      "description": "Capping recycled content at <=20% while demanding raw material cost <=$1.40/kg creates an empty feasible polytope. Minimum cost at <=20% PCR is $1.463/kg; reaching $1.40/kg requires >=38.4% PCR.",
+      "projectId": "pcr30-film",
+      "experimentId": "exp-pcr30-v1",
+      "ingredientLocks": {},
+      "calcConstraints": [
+        {
+          "id": "c-total",
+          "calcId": "total_wt",
+          "op": "=",
+          "target": 100
+        },
+        {
+          "id": "c-pcr-cap",
+          "calcId": "pcr_pct",
+          "op": "<=",
+          "target": 20
+        },
+        {
+          "id": "c-cost-cap",
+          "calcId": "cost_per_kg",
+          "op": "<=",
+          "target": 1.4
+        }
+      ]
+    }
+  ]
+}

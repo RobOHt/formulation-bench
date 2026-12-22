@@ -1,0 +1,637 @@
+[
+  {
+    "id": "F-01",
+    "domain": "formula",
+    "name": "SUM(wt) total formulation weight on PCR-30 v1",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "expression",
+    "formula": "SUM(wt)",
+    "expected": { "value": 100, "solverCompatible": true, "hasError": false }
+  },
+  {
+    "id": "F-02",
+    "domain": "formula",
+    "name": "WEIGHTED_SUM(wt, pcr_pct) / 100 on PCR-30 v1",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "expression",
+    "formula": "WEIGHTED_SUM(wt, pcr_pct) / 100",
+    "expected": { "value": 32, "solverCompatible": true, "hasError": false }
+  },
+  {
+    "id": "F-03",
+    "domain": "formula",
+    "name": "WEIGHTED_SUM(wt, cost_per_kg) / 100 on PCR-30 v1",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "expression",
+    "formula": "WEIGHTED_SUM(wt, cost_per_kg) / 100",
+    "expected": { "value": 1.46365, "solverCompatible": true, "hasError": false }
+  },
+  {
+    "id": "F-04",
+    "domain": "formula",
+    "name": "WEIGHTED_AVG(wt, density) evaluates accurately and flags non-linear ratio",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "expression",
+    "formula": "WEIGHTED_AVG(wt, density)",
+    "expected": { "value": 0.92207, "solverCompatible": false, "hasError": false }
+  },
+  {
+    "id": "F-05",
+    "domain": "formula",
+    "name": "SUMIFS(wt, role, 'Base resin') filters by categorical ingredient role",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "expression",
+    "formula": "SUMIFS(wt, role, \"Base resin\")",
+    "expected": { "value": 54, "solverCompatible": true, "hasError": false }
+  },
+  {
+    "id": "F-06",
+    "domain": "formula",
+    "name": "SUMIFS(wt, cost_per_kg, '>=2.0') filters by numeric attribute criterion",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "expression",
+    "formula": "SUMIFS(wt, cost_per_kg, \">=2.0\")",
+    "expected": { "value": 4, "solverCompatible": true, "hasError": false }
+  },
+  {
+    "id": "F-07",
+    "domain": "formula",
+    "name": "IF(pcr_pct >= 30, 1, 0) conditional evaluation & solver incompatibility",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "project_custom_calc",
+    "formula": "IF(pcr_pct >= 30, 1, 0)",
+    "expected": { "value": 1, "solverCompatible": false, "hasError": false }
+  },
+  {
+    "id": "F-08",
+    "domain": "formula",
+    "name": "IF lazy branch guards against division by zero when pcr_pct == 0",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "project_calc_with_overrides",
+    "calcId": "cost_efficiency_ratio",
+    "ingredientOverrides": { "pcr_pe": 0, "lldpe_c6": 86 },
+    "expected": { "value": 0, "solverCompatible": false, "hasError": false }
+  },
+  {
+    "id": "F-09",
+    "domain": "formula",
+    "name": "MIN, MAX, ABS, and ROUND nested math functions",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "expression",
+    "formula": "ROUND(MAX(ABS(-4.2), MIN(10, 3.7)) + 0.146, 2)",
+    "expected": { "value": 4.35, "solverCompatible": false, "hasError": false }
+  },
+  {
+    "id": "F-10",
+    "domain": "formula",
+    "name": "Nested cross-calculation evaluation (cost_efficiency_ratio depends on pcr_pct & cost_per_kg)",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "project_calc",
+    "calcId": "cost_efficiency_ratio",
+    "expected": { "value": 4.573906, "dependencies": ["cost_per_kg", "pcr_pct"], "solverCompatible": false }
+  },
+  {
+    "id": "F-11",
+    "domain": "formula",
+    "name": "Topological cycle detector catches circular calculation references",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "cycle_detection",
+    "extraCalcs": [
+      { "id": "cyc_a", "label": "Cycle A", "unit": "", "calcType": "custom", "formula": "cyc_b + 1", "solverCompatible": false },
+      { "id": "cyc_b", "label": "Cycle B", "unit": "", "calcType": "custom", "formula": "cyc_a + 1", "solverCompatible": false }
+    ],
+    "expected": { "cycleDetected": true, "affectedIds": ["cyc_a", "cyc_b"] }
+  },
+  {
+    "id": "F-12",
+    "domain": "formula",
+    "name": "Project solver-compatibility flags classify 4 linear calcs vs 1 composite calc",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "project_compat_map",
+    "expected": {
+      "total_wt": true,
+      "pcr_pct": true,
+      "cost_per_kg": true,
+      "density": true,
+      "cost_efficiency_ratio": false
+    }
+  },
+  {
+    "id": "S-01",
+    "domain": "solver",
+    "name": "Feasible exact equality solve (Total = 100, PCR = 35%)",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr", "calcId": "pcr_pct", "op": "=", "target": 35 }
+    ],
+    "expected": { "status": "feasible", "calcs": { "total_wt": 100, "pcr_pct": 35 } }
+  },
+  {
+    "id": "S-02",
+    "domain": "solver",
+    "name": "Feasible multi-inequality range solve (Total = 100, PCR >= 30%, Cost <= 1.42)",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr", "calcId": "pcr_pct", "op": ">=", "target": 30 },
+      { "id": "c-cost", "calcId": "cost_per_kg", "op": "<=", "target": 1.42 }
+    ],
+    "expected": { "status": "feasible", "minCalcs": { "pcr_pct": 30 }, "maxCalcs": { "cost_per_kg": 1.42 } }
+  },
+  {
+    "id": "S-03",
+    "domain": "solver",
+    "name": "Linear cost minimization objective finds global optimum ($1.3463/kg)",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr", "calcId": "pcr_pct", "op": ">=", "target": 30 }
+    ],
+    "objective": { "calcId": "cost_per_kg", "direction": "min" },
+    "expected": { "status": "feasible", "calcs": { "cost_per_kg": 1.3463, "pcr_pct": 55, "total_wt": 100 } }
+  },
+  {
+    "id": "S-04",
+    "domain": "solver",
+    "name": "L1 min-deviation objective minimizes recipe shift (totalDeviation == 4.0 wt%)",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr", "calcId": "pcr_pct", "op": ">=", "target": 34 }
+    ],
+    "objective": { "type": "min_deviation" },
+    "expected": { "status": "feasible", "totalDeviation": 4, "calcs": { "pcr_pct": 34, "total_wt": 100 } }
+  },
+  {
+    "id": "S-05",
+    "domain": "solver",
+    "name": "KB Issue #1: Zero/blank ingredient frozen blocks PCR >= 30% target",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientOverrides": { "lldpe_c6": 74, "pcr_pe": 0, "ldpe": 22, "slip_mb": 2.5, "ao_mb": 1.5 },
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr", "calcId": "pcr_pct", "op": ">=", "target": 30 }
+    ],
+    "enforceUncountableZeroRule": true,
+    "expected": { "status": "infeasible", "diagnosticCode": "ZERO_OR_BLANK_INGREDIENT" }
+  },
+  {
+    "id": "S-06",
+    "domain": "solver",
+    "name": "KB Issue #1 fix: Seeding PCR-PE to 1.0 wt% unlocks feasible solve",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientOverrides": { "lldpe_c6": 73, "pcr_pe": 1, "ldpe": 22, "slip_mb": 2.5, "ao_mb": 1.5 },
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr", "calcId": "pcr_pct", "op": ">=", "target": 30 }
+    ],
+    "enforceUncountableZeroRule": true,
+    "expected": { "status": "feasible", "minCalcs": { "pcr_pct": 30 } }
+  },
+  {
+    "id": "S-07",
+    "domain": "solver",
+    "name": "KB Issue #2: Over-constrained degrees of freedom (2 adjustable vs 3 equalities, DOF = -1)",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientLocks": {
+      "ldpe": { "ingredientId": "ldpe", "locked": true },
+      "slip_mb": { "ingredientId": "slip_mb", "locked": true },
+      "ao_mb": { "ingredientId": "ao_mb", "locked": true }
+    },
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr", "calcId": "pcr_pct", "op": "=", "target": 35 },
+      { "id": "c-cost", "calcId": "cost_per_kg", "op": "=", "target": 1.45 }
+    ],
+    "expected": { "status": "blocked", "degreesOfFreedom": -1, "diagnosticCode": "OVER_CONSTRAINED_DOF" }
+  },
+  {
+    "id": "S-08",
+    "domain": "solver",
+    "name": "KB Issue #3: Hidden density lock conflicts with PCR >= 35%",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr", "calcId": "pcr_pct", "op": ">=", "target": 35 },
+      { "id": "c-hidden-density", "calcId": "density", "op": "<=", "target": 0.92, "hidden": true }
+    ],
+    "expected": { "status": "infeasible", "diagnosticCode": "HIDDEN_LOCK_CONFLICT" }
+  },
+  {
+    "id": "S-09",
+    "domain": "solver",
+    "name": "KB Issue #4: Non-solver-compatible composite calc constraint blocks LP",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-comp", "calcId": "cost_efficiency_ratio", "op": "<=", "target": 4.0 }
+    ],
+    "expected": { "status": "blocked", "diagnosticCode": "NON_SOLVER_COMPATIBLE_CALC" }
+  },
+  {
+    "id": "S-10",
+    "domain": "solver",
+    "name": "KB Issue #5: Missing ingredient attribute blocks linear cost constraint",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "attributeOverrides": { "pcr_pe": { "cost_per_kg": null } },
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-cost", "calcId": "cost_per_kg", "op": "<=", "target": 1.45 }
+    ],
+    "expected": { "status": "blocked", "diagnosticCode": "MISSING_ATTRIBUTE_DATA" }
+  },
+  {
+    "id": "S-11",
+    "domain": "solver",
+    "name": "KB Issue #6: Infeasible polytope computes exact IIS (PCR <= 20% vs Cost <= 1.40)",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve",
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr-cap", "calcId": "pcr_pct", "op": "<=", "target": 20 },
+      { "id": "c-cost-cap", "calcId": "cost_per_kg", "op": "<=", "target": 1.4 }
+    ],
+    "expected": {
+      "status": "infeasible",
+      "diagnosticCode": "INFEASIBLE_POLYTOPE",
+      "iisContains": ["c-pcr-cap", "c-cost-cap"]
+    }
+  },
+  {
+    "id": "S-12",
+    "domain": "solver",
+    "name": "KB Issue #6 round-trip: Applying minimum-slack relaxation makes infeasible LP feasible",
+    "projectId": "pcr30-film",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "solve_and_relax",
+    "ingredientLocks": {},
+    "calcConstraints": [
+      { "id": "c-total", "calcId": "total_wt", "op": "=", "target": 100 },
+      { "id": "c-pcr-cap", "calcId": "pcr_pct", "op": "<=", "target": 20 },
+      { "id": "c-cost-cap", "calcId": "cost_per_kg", "op": "<=", "target": 1.4 }
+    ],
+    "expected": { "initialStatus": "infeasible", "relaxedStatus": "feasible", "minRelaxations": 2 }
+  },
+  {
+    "id": "U-01",
+    "domain": "uploader",
+    "name": "Standard comma-CSV detection and row count on PCR-30 DOE batch",
+    "sampleId": "pcr30-doe-batch",
+    "projectId": "pcr30-film",
+    "kind": "parse_check",
+    "expected": { "delimiter": ",", "singleChannelAvoided": false, "rowCount": 3 }
+  },
+  {
+    "id": "U-02",
+    "domain": "uploader",
+    "name": "European semicolon delimiter auto-detection avoids single-channel error",
+    "sampleId": "euro-semicolon-mfi",
+    "projectId": "pcr30-film",
+    "kind": "parse_check",
+    "expected": { "delimiter": ";", "singleChannelAvoided": true, "columnCount": 4 }
+  },
+  {
+    "id": "U-03",
+    "domain": "uploader",
+    "name": "Metadata # preamble skipping identifies header row cleanly",
+    "sampleId": "euro-semicolon-mfi",
+    "projectId": "pcr30-film",
+    "kind": "parse_check",
+    "expected": { "preambleCount": 3, "headerRowIndex": 3 }
+  },
+  {
+    "id": "U-04",
+    "domain": "uploader",
+    "name": "European comma decimal normalization (0,94 -> 0.94; 263,5 -> 263.5)",
+    "sampleId": "euro-semicolon-mfi",
+    "projectId": "pcr30-film",
+    "kind": "row_value_check",
+    "targetExperiment": "R-02",
+    "expected": { "decimalSeparator": ",", "values": { "mfi": 0.94, "dart_impact": 263.5, "haze": 12.7 } }
+  },
+  {
+    "id": "U-05",
+    "domain": "uploader",
+    "name": "Embedded unit stripping ('262 g', '0.99 g/10min') yields pure floats & units",
+    "sampleId": "drifted-headers-units",
+    "projectId": "pcr30-film",
+    "kind": "row_value_check",
+    "targetExperiment": "R-09",
+    "expected": { "values": { "dart_impact": 262, "mfi": 0.99 }, "units": { "Dart_Impact_grams": "g", "MeltFlow_190C": "g/10min" } }
+  },
+  {
+    "id": "U-06",
+    "domain": "uploader",
+    "name": "Left-censored reading '<0.5' preserves censored flag and bound value",
+    "sampleId": "drifted-headers-units",
+    "projectId": "pcr30-film",
+    "kind": "censored_check",
+    "targetExperiment": "R-09",
+    "fieldId": "haze",
+    "expected": { "numericValue": 0.5, "censoredFlag": "<0.5" }
+  },
+  {
+    "id": "U-07",
+    "domain": "uploader",
+    "name": "Drifted column header fuzzy mapping resolves all 4 PCR-30 channels",
+    "sampleId": "drifted-headers-units",
+    "projectId": "pcr30-film",
+    "kind": "mapping_check",
+    "expected": {
+      "Exp_Code": "experiment_name",
+      "MeltFlow_190C": "mfi",
+      "Dart_Impact_grams": "dart_impact",
+      "Haze_pct": "haze"
+    }
+  },
+  {
+    "id": "U-08",
+    "domain": "uploader",
+    "name": "Tab-delimited rheometer file detects curve_x (Frequency) and curve_y (Complex Viscosity)",
+    "sampleId": "rheometer-curve-tsv",
+    "projectId": "pcr30-film",
+    "kind": "curve_schema_check",
+    "expected": {
+      "delimiter": "\t",
+      "singleChannelAvoided": true,
+      "hasCurveData": true,
+      "curveXHeader": "Frequency (Hz)",
+      "curveYHeader": "Complex Viscosity (Pa*s)"
+    }
+  },
+  {
+    "id": "U-09",
+    "domain": "uploader",
+    "name": "Rheometer curve grouping builds 2x4 series and aggregates scalar MFI",
+    "sampleId": "rheometer-curve-tsv",
+    "projectId": "pcr30-film",
+    "kind": "curve_series_check",
+    "expected": { "curveCount": 2, "pointsPerCurve": 4, "scalarRowCount": 2 }
+  },
+  {
+    "id": "U-10",
+    "domain": "uploader",
+    "name": "Pipe-delimited QC export detects delimiter, missing NaN value, and duplicate row",
+    "sampleId": "pipe-qc-conflict",
+    "projectId": "pcr30-film",
+    "kind": "warning_check",
+    "expected": { "delimiter": "|", "warningCodes": ["SINGLE_CHANNEL_AVOIDED", "MISSING_VALUE", "DUPLICATE_EXPERIMENT_ROW"] }
+  },
+  {
+    "id": "M-01",
+    "domain": "ml_gp",
+    "name": "RBF GP interpolates training point PCR-30 v1 Dart impact accurately",
+    "projectId": "pcr30-film",
+    "outputId": "dart_impact",
+    "experimentId": "exp-pcr30-v1",
+    "kind": "gp_interpolation",
+    "expected": { "maxAbsError": 0.5 }
+  },
+  {
+    "id": "M-02",
+    "domain": "ml_gp",
+    "name": "GP predictive uncertainty grows significantly away from training data",
+    "projectId": "pcr30-film",
+    "outputId": "dart_impact",
+    "experimentId": "exp-pcr30-v1",
+    "farPoint": {
+      "ingredients": { "lldpe_c6": 30, "pcr_pe": 55, "ldpe": 10, "slip_mb": 4.5, "ao_mb": 0.5 },
+      "processParams": { "melt_temp": 234 }
+    },
+    "kind": "gp_uncertainty_growth",
+    "expected": { "minStdRatio": 3.0 }
+  },
+  {
+    "id": "M-03",
+    "domain": "ml_gp",
+    "name": "Exact LOO cross-validation achieves strong R2 (>= 0.80) on PCR-30 Dart impact",
+    "projectId": "pcr30-film",
+    "outputId": "dart_impact",
+    "kind": "gp_loo_metrics",
+    "expected": { "minLooR2": 0.8, "maxLooRmse": 12.0 }
+  },
+  {
+    "id": "M-04",
+    "domain": "ml_gp",
+    "name": "Normal CDF spec probability for lower-bound (>=) spec",
+    "kind": "spec_prob",
+    "spec": { "id": "t1", "key": "dart_impact", "label": "Dart", "unit": "g", "operator": ">=", "min": 250, "source": "output" },
+    "mean": 260,
+    "std": 10,
+    "expected": { "prob": 0.841345, "tol": 0.0005 }
+  },
+  {
+    "id": "M-05",
+    "domain": "ml_gp",
+    "name": "Normal CDF spec probability for upper-bound (<=) spec",
+    "kind": "spec_prob",
+    "spec": { "id": "t2", "key": "cost_per_kg", "label": "Cost", "unit": "$/kg", "operator": "<=", "max": 1.45, "source": "calculation" },
+    "mean": 1.4,
+    "std": 0.05,
+    "expected": { "prob": 0.841345, "tol": 0.0005 }
+  },
+  {
+    "id": "M-06",
+    "domain": "ml_gp",
+    "name": "Normal CDF spec probability for two-sided range spec (0.8..1.2 at +/-2 sigma)",
+    "kind": "spec_prob",
+    "spec": { "id": "t3", "key": "mfi", "label": "MFI", "unit": "g/10 min", "operator": "range", "min": 0.8, "max": 1.2, "source": "output" },
+    "mean": 1.0,
+    "std": 0.1,
+    "expected": { "prob": 0.9545, "tol": 0.0005 }
+  },
+  {
+    "id": "M-07",
+    "domain": "ml_gp",
+    "name": "All Bayesian suggested candidates strictly satisfy simplex sum = 100 and box bounds",
+    "projectId": "pcr30-film",
+    "kind": "suggest_simplex",
+    "expected": { "candidateCount": 4, "sumTarget": 100, "tol": 0.01 }
+  },
+  {
+    "id": "M-08",
+    "domain": "ml_gp",
+    "name": "Exploitation (S-1, S-2) vs Exploration (S-3, S-4) uncertainty separation",
+    "projectId": "pcr30-film",
+    "kind": "suggest_split",
+    "expected": { "exploitationCount": 2, "explorationCount": 2, "exploreHigherStd": true }
+  },
+  {
+    "id": "M-09",
+    "domain": "ml_gp",
+    "name": "Multi-project GP generalization across High-Temp Grease and Low-VOC Coating",
+    "projectIds": ["ht-grease", "low-voc-coating"],
+    "kind": "multi_project_suggest",
+    "expected": { "suggestionsPerProject": 4, "minR2": 0.5 }
+  },
+  {
+    "id": "M-10",
+    "domain": "ml_gp",
+    "name": "Closed-loop Bayesian optimization discovers an all-spec-passing PCR-30 candidate",
+    "projectId": "pcr30-film",
+    "excludeExperimentIds": ["exp-r09"],
+    "kind": "closed_loop_improve",
+    "expected": { "beatsBaselineDart": true, "passesAllSpecs": true }
+  },
+  {
+    "id": "Q-01",
+    "domain": "query_sdk",
+    "name": "Direct column width == 1",
+    "kind": "column_width",
+    "column": { "kind": "direct", "entityType": "experiment", "refName": "stage" },
+    "expected": { "width": 1 }
+  },
+  {
+    "id": "Q-02",
+    "domain": "query_sdk",
+    "name": "Transitive column (via + target + 1) width == 3",
+    "kind": "column_width",
+    "column": {
+      "kind": "transitive",
+      "via": { "kind": "direct", "entityType": "experiment", "refName": "ingredient_lot_id" },
+      "target": { "kind": "direct", "entityType": "ingredient_lot", "refName": "supplier" }
+    },
+    "expected": { "width": 3 }
+  },
+  {
+    "id": "Q-03",
+    "domain": "query_sdk",
+    "name": "Nested transitive column width == 5",
+    "kind": "column_width",
+    "column": {
+      "kind": "transitive",
+      "via": {
+        "kind": "transitive",
+        "via": { "kind": "direct", "entityType": "experiment", "refName": "ingredient_lot_id" },
+        "target": { "kind": "direct", "entityType": "ingredient_lot", "refName": "supplier_id" }
+      },
+      "target": { "kind": "direct", "entityType": "supplier", "refName": "region" }
+    },
+    "expected": { "width": 5 }
+  },
+  {
+    "id": "Q-04",
+    "domain": "query_sdk",
+    "name": "id_resolving column inherits exact source width (3)",
+    "kind": "column_width",
+    "column": {
+      "kind": "id_resolving",
+      "source": {
+        "kind": "transitive",
+        "via": { "kind": "direct", "entityType": "experiment", "refName": "ingredient_lot_id" },
+        "target": { "kind": "direct", "entityType": "ingredient_lot", "refName": "supplier" }
+      }
+    },
+    "expected": { "width": 3 }
+  },
+  {
+    "id": "Q-05",
+    "domain": "query_sdk",
+    "name": "fetch_page cursor room (+1) fails at filterWidth == 10 (10 + 1 = 11 > 10)",
+    "kind": "sdk_budget",
+    "specPattern": "width_10",
+    "expected": { "filterWidth": 10, "filterWidthWithCursor": 11, "exceedsWidthCap": true, "fetchPageAllowed": false, "allAllowed": false }
+  },
+  {
+    "id": "Q-06",
+    "domain": "query_sdk",
+    "name": "fetch_page succeeds at filterWidth == 9 (9 + 1 = 10 <= 10)",
+    "kind": "sdk_budget",
+    "specPattern": "width_9",
+    "expected": { "filterWidth": 9, "filterWidthWithCursor": 10, "exceedsWidthCap": false, "fetchPageAllowed": true, "allAllowed": true }
+  },
+  {
+    "id": "Q-07",
+    "domain": "query_sdk",
+    "name": "fetch_page cursor room (+1) fails at totalValueCount == 100 (2x50 includes), all() splits into 4",
+    "kind": "sdk_budget",
+    "specPattern": "total_100_two_includes",
+    "expected": { "totalValueCount": 100, "totalValueCountWithCursor": 101, "fetchPageAllowed": false, "allAllowed": true, "splitRequestCount": 4 }
+  },
+  {
+    "id": "Q-08",
+    "domain": "query_sdk",
+    "name": "includes > 50 (125 IDs) splits cleanly into 3 chunks of <=50 for QueryBuilder.all()",
+    "kind": "sdk_budget",
+    "specPattern": "single_includes_125",
+    "expected": { "exceedsPerFilterCap": true, "fetchPageAllowed": false, "allAllowed": true, "chunkSize": 50, "splitRequestCount": 3 }
+  },
+  {
+    "id": "Q-09",
+    "domain": "query_sdk",
+    "name": "Cartesian split > 100 guard blocks 2x600 includes (169 requests > 100)",
+    "kind": "sdk_budget",
+    "specPattern": "cartesian_2x600",
+    "expected": { "fetchPageAllowed": false, "allAllowed": false, "splitRequestCount": 169 }
+  },
+  {
+    "id": "Q-10",
+    "domain": "query_sdk",
+    "name": "Natural-language parser extracts range, inequality, and transitive supplier filters",
+    "kind": "nl_parse",
+    "projectId": "pcr30-film",
+    "query": "PCR >= 30 and cost <= 1.45 and mfi between 0.8 and 1.2 and supplier Dow",
+    "expected": { "filterCount": 5, "filterWidth": 7, "hasTransitive": true }
+  },
+  {
+    "id": "Q-11",
+    "domain": "query_sdk",
+    "name": "Parameterized PostgreSQL SQL compiler emits $1..$n bindings and lot join",
+    "kind": "sql_plan",
+    "projectId": "pcr30-film",
+    "query": "PCR >= 30 and cost <= 1.45 and supplier Dow",
+    "expected": { "paramCount": 4, "hasLotJoin": true, "hasPlaceholders": true }
+  },
+  {
+    "id": "Q-12",
+    "domain": "query_sdk",
+    "name": "Objective Search ranks 0-miss R-09 #1 ahead of near-miss formulations",
+    "kind": "objective_rank",
+    "projectId": "pcr30-film",
+    "expected": { "topExperimentName": "R-09", "topMissedCount": 0, "topMissScore": 0 }
+  }
+]
