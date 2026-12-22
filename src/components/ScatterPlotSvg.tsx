@@ -397,8 +397,9 @@ export function ScatterPlotSvg({
                 strokeDasharray="6 3"
               />
               <text
-                x={PAD_L + 6}
+                x={PAD_L + PLOT_W - 6}
                 y={toSvgY(regression.ucl3Sigma) - 4}
+                textAnchor="end"
                 fill="#B45309"
                 fontSize={10}
                 fontWeight={600}

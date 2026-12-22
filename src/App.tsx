@@ -322,7 +322,7 @@ export function App() {
                 <strong className="mono">
                   {activeSpecSummary.met}/{activeSpecSummary.total}
                 </strong>{' '}
-                specs met on <span className="mono">{activeExperiment.id}</span>
+                specs met on <span className="mono">{activeExperiment.name}</span>
               </span>
             </div>
           </div>

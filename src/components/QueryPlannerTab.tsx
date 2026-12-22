@@ -45,7 +45,7 @@ function formatColumnPath(col: ColumnIdentifierSpec): string {
 function countColumnWidth(col: ColumnIdentifierSpec): number {
   if (col.kind === 'direct') return 1;
   if (col.kind === 'id_resolving') return countColumnWidth(col.source);
-  return countColumnWidth(col.via) + countColumnWidth(col.target);
+  return countColumnWidth(col.via) + countColumnWidth(col.target) + 1;
 }
 
 function makeTransitiveSupplierFilter(): StructuredFilterSpec {
@@ -69,7 +69,7 @@ function makeTransitiveSupplierFilter(): StructuredFilterSpec {
 function makeDeepTransitiveCertFilter(): StructuredFilterSpec {
   return {
     id: `tx_deep_${Date.now().toString(36)}`,
-    label: 'Recipe -> Ing -> Lot -> Supplier -> ISO Cert (W=5)',
+    label: 'Recipe -> Ing -> Lot -> Supplier -> ISO Cert (W=9)',
     column: {
       kind: 'transitive',
       via: {
@@ -455,7 +455,7 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
                   }
                 >
                   <Plus size={13} />
-                  Exp -&gt; Recipe -&gt; Ing -&gt; Supplier (Width +3)
+                  Exp -&gt; Recipe -&gt; Ing -&gt; Supplier (Width +5)
                 </button>
                 <button
                   type="button"
@@ -465,7 +465,7 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
                   }
                 >
                   <Plus size={13} />
-                  Nested 5-Hop Cert Join (Width +5)
+                  Nested 5-Hop Cert Join (Width +9)
                 </button>
               </div>
             </div>

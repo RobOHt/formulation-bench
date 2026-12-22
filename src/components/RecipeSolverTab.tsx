@@ -188,9 +188,9 @@ export function RecipeSolverTab({
     return toCalcMap(evaluateProjectCalculations(project, experiment));
   }, [project, experiment]);
 
-  // Comparison experiments (up to 3 other experiments in the project)
+  // Comparison experiments (up to 2 other experiments in the project so matrix & locks stay unclipped)
   const comparisonExperiments = useMemo(() => {
-    return project.experiments.filter((e) => e.id !== experiment.id).slice(0, 3);
+    return project.experiments.filter((e) => e.id !== experiment.id).slice(0, 2);
   }, [project.experiments, experiment.id]);
 
   // Spec lookup by calculation id
@@ -701,7 +701,7 @@ export function RecipeSolverTab({
               <div>
                 <h3 className="panel-title">
                   <Sliders size={15} />
-                  Enter Recipe Matrix — <span className="mono">{experiment.id}</span>
+                  Enter Recipe Matrix — <span className="mono">{experiment.name}</span>
                 </h3>
                 <p className="panel-subtitle">
                   {entryMode === 'formula_first'
@@ -720,12 +720,12 @@ export function RecipeSolverTab({
                     <th>Ingredient &amp; Supplier / Lot</th>
                     <th className="num-col">Bounds (wt%)</th>
                     <th className="num-col">
-                      <span className="mono">{experiment.id}</span> (wt%)
+                      <span className="mono">{experiment.name}</span> (wt%)
                     </th>
                     <th>Lock</th>
                     {comparisonExperiments.map((ce) => (
                       <th key={ce.id} className="num-col">
-                        <span className="mono">{ce.id}</span>
+                        <span className="mono">{ce.name}</span>
                       </th>
                     ))}
                   </tr>
