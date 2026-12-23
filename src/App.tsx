@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   FlaskConical,
   FileSpreadsheet,
@@ -55,7 +55,13 @@ export function App() {
     }
     return map;
   });
-  const [activeTab, setActiveTab] = useState<WorkspaceTabId>('recipe');
+  // A link ending in #query or #uploader opens that tab directly
+  const [activeTab, setActiveTab] = useState<WorkspaceTabId>(
+    () => TABS.find((tab) => window.location.hash === `#${tab.id}`)?.id ?? 'recipe',
+  );
+  useEffect(() => {
+    document.getElementById(`tab-${activeTab}`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [activeTab]);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
   const activeProject = useMemo(() => {
