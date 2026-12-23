@@ -65,7 +65,7 @@ uv pip install --python .venv-sdk -r python/requirements-sdk.txt
 
 ## Testing & Live UAT
 
-- **Automated Suites:** 16 Vitest tests, 40 SDK contract tests, 56/56 TypeScript evals, 56/56 Python parity evals (bit-exact SHA-256 digest `812c749991c3d1b7a53ebe8f59779154fef9788a2eb4ca19b1caaddac8bd85f9`), and 5/5 pytest tests covering all 7 Flask endpoints.
+- **Automated Suites:** 16 Vitest tests, 41 SDK contract tests, 56/56 TypeScript evals, 56/56 Python parity evals (bit-exact SHA-256 digest `812c749991c3d1b7a53ebe8f59779154fef9788a2eb4ca19b1caaddac8bd85f9`), and 5/5 pytest tests covering all 7 Flask endpoints.
 - **Live Browser UAT:** End-to-end acceptance testing against the deployed GitHub Pages build (`https://roboht.github.io/formulation-bench/`) verified zero console errors across all five tabs, KB solver failure preset reproduction + one-click IIS relaxation recovery, European semicolon CSV + rheometer curve ingestion committed live into project state, GP Bayesian optimization closed-loop run & retrain, SDK filter width and split stress testing, live browser SHA-256 parity match, and zero-overflow responsive rendering at `390x844`.
 
 ### Live UAT Screenshots (`docs/uat/`)

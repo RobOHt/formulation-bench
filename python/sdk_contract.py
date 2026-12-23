@@ -83,6 +83,10 @@ def equals(column, value):
     return {"column": column, "operator": "eq", "value": value}
 
 
+def at_least(column, value):
+    return {"column": column, "operator": "gte", "value": value}
+
+
 # The filters a visitor can add with the buttons on the Structured Query tab
 CUSTOM_FILTERS = {
     "supplier": [equals(SUPPLIER_COLUMN, "GreenLoop Polymers")],
@@ -91,6 +95,13 @@ CUSTOM_FILTERS = {
     "supplier_and_includes_65": [equals(SUPPLIER_COLUMN, "GreenLoop Polymers"), batch_ids(65)],
     "includes_125": [batch_ids(125)],
     "too_wide": [equals(CERT_COLUMN, "ISO-9001"), equals(SUPPLIER_COLUMN, "GreenLoop Polymers")],
+    "stress_test_button": [
+        at_least(direct("calculation", "pcr_pct"), 30),
+        at_least(direct("output", "dart_impact"), 250),
+        equals(SUPPLIER_COLUMN, "GreenLoop Polymers"),
+        equals(CERT_COLUMN, "ISO-9001"),
+        batch_ids(65),
+    ],
 }
 
 # ------------------------------------------------------------------ planner vs the real builder
