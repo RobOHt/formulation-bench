@@ -1,5 +1,6 @@
 import { evaluateSpecStatus, formatSpecTarget } from './datasets';
 import { evaluateProjectCalculations } from './formulaEngine';
+import { buildSdkQueryCode, isDatetimeFilter } from './sdkCodegen';
 import type {
   ColumnIdentifierSpec,
   ExperimentRecord,
@@ -11,13 +12,16 @@ import type {
   StructuredFilterSpec,
 } from './types';
 
-// Verbatim UncountablePythonSDK v0.0.217 QueryBuilder constants
+// Limits copied from uncountable/core/query/builder.py in UncountablePythonSDK v0.0.221
 export const MAX_FILTER_VALUES = 50;
 export const MAX_TOTAL_FILTER_VALUES = 100;
 export const MAX_FILTER_WIDTH = 10;
 export const CURSOR_FILTER_VALUE_COUNT = 1;
 export const CURSOR_FILTER_WIDTH = 1;
+export const RANGE_FILTER_VALUE_COUNT = 2;
 export const MAX_SPLIT_REQUESTS = 100;
+// From the fetch_listing endpoint description in the same package
+export const MAX_TRANSITIVE_DEPTH = 3;
 
 export function computeColumnWidth(col: ColumnIdentifierSpec): number {
   if (col.kind === 'direct') {
@@ -29,6 +33,16 @@ export function computeColumnWidth(col: ColumnIdentifierSpec): number {
   return computeColumnWidth(col.source);
 }
 
+function transitiveDepth(col: ColumnIdentifierSpec): number {
+  if (col.kind === 'direct') return 0;
+  if (col.kind === 'id_resolving') return transitiveDepth(col.source);
+  return 1 + Math.max(transitiveDepth(col.via), transitiveDepth(col.target));
+}
+
+/**
+ * Mirrors the SDK's two code paths. fetch_page() reserves room for its cursor, while all()
+ * does not, and all() splits long includes filters instead of rejecting them.
+ */
 export function validateSdkQueryBudget(filters: StructuredFilterSpec[]): SDKBudgetReport {
   let scalarValueCount = 0;
   const includesSizes: number[] = [];
@@ -38,13 +52,10 @@ export function validateSdkQueryBudget(filters: StructuredFilterSpec[]): SDKBudg
 
   for (const f of filters) {
     filterWidth += computeColumnWidth(f.column);
-    if (f.operator === 'includes') {
-      const size = Array.isArray(f.value) ? f.value.length : 1;
-      includesSizes.push(size);
-    } else if (f.operator === 'datetime_range') {
-      scalarValueCount += Array.isArray(f.value) ? f.value.length : 2;
+    if (f.operator === 'includes' && Array.isArray(f.value)) {
+      includesSizes.push(f.value.length);
     } else {
-      scalarValueCount += 1;
+      scalarValueCount += isDatetimeFilter(f) ? RANGE_FILTER_VALUE_COUNT : 1;
     }
   }
 
@@ -76,46 +87,51 @@ export function validateSdkQueryBudget(filters: StructuredFilterSpec[]): SDKBudg
 
   const fetchPageAllowed = !exceedsPerFilterCap && !exceedsTotalValueCap && !exceedsWidthCap;
 
-  // Evaluate QueryBuilder.all() automatic chunk splitting across `includes` filters
+  // QueryBuilder.all() splits includes filters, and sends no cursor
   let splitRequestCount = 1;
   let chunkSize: number | null = null;
-  let allAllowed = !exceedsWidthCap;
+  let allAllowed = true;
 
-  if (includesSizes.length === 0) {
-    if (exceedsTotalValueCap) {
-      allAllowed = false;
-    }
-  } else {
-    const remainingBudget = MAX_TOTAL_FILTER_VALUES - (scalarValueCount + CURSOR_FILTER_VALUE_COUNT);
-    if (remainingBudget < includesSizes.length) {
+  if (filterWidth > MAX_FILTER_WIDTH) {
+    allAllowed = false;
+    errors.push(
+      `all() does not check width before sending, but the API allows ${MAX_FILTER_WIDTH} and these filters are ${filterWidth} wide.`,
+    );
+  }
+  if (totalValueCount > MAX_TOTAL_FILTER_VALUES || exceedsPerFilterCap) {
+    const chunk =
+      includesSizes.length > 0
+        ? Math.min(
+            MAX_FILTER_VALUES,
+            Math.floor((MAX_TOTAL_FILTER_VALUES - scalarValueCount) / includesSizes.length),
+          )
+        : 0;
+    if (chunk < 1) {
       allAllowed = false;
       errors.push(
-        `Scalar filter values (${scalarValueCount}) + cursor (${CURSOR_FILTER_VALUE_COUNT}) leave insufficient budget (${remainingBudget}) to split ${includesSizes.length} includes filter(s).`,
+        `all() cannot split these filters under the ${MAX_TOTAL_FILTER_VALUES} total values the API allows.`,
       );
     } else {
-      const capPerIncludes = Math.min(
-        MAX_FILTER_VALUES,
-        Math.floor(remainingBudget / includesSizes.length),
-      );
-      if (exceedsPerFilterCap || exceedsTotalValueCap) {
-        chunkSize = capPerIncludes;
-        let product = 1;
-        for (const sz of includesSizes) {
-          product *= Math.max(1, Math.ceil(sz / capPerIncludes));
-        }
-        splitRequestCount = product;
-        if (splitRequestCount > MAX_SPLIT_REQUESTS) {
-          allAllowed = false;
-          errors.push(
-            `Cartesian split of includes filters requires ${splitRequestCount} requests, exceeding _MAX_SPLIT_REQUESTS (${MAX_SPLIT_REQUESTS}) guard.`,
-          );
-        } else if (allAllowed) {
-          warnings.push(
-            `fetch_page() rejected; QueryBuilder.all() will automatically split into ${splitRequestCount} sequential requests (chunk size <= ${capPerIncludes}).`,
-          );
-        }
+      chunkSize = chunk;
+      splitRequestCount = includesSizes.reduce((n, size) => n * Math.ceil(size / chunk), 1);
+      if (splitRequestCount > MAX_SPLIT_REQUESTS) {
+        allAllowed = false;
+        errors.push(
+          `all() would need ${splitRequestCount} requests to split these filters, over the SDK limit of ${MAX_SPLIT_REQUESTS}.`,
+        );
+      } else if (allAllowed) {
+        warnings.push(
+          `fetch_page() rejects these filters, so all() splits them into ${splitRequestCount} requests of up to ${chunk} values per includes filter.`,
+        );
       }
     }
+  }
+
+  const depth = Math.max(0, ...filters.map((f) => transitiveDepth(f.column)));
+  if (depth > MAX_TRANSITIVE_DEPTH) {
+    warnings.push(
+      `The fetch_listing docs limit columns to a transitive depth of ${MAX_TRANSITIVE_DEPTH}, and one of these nests ${depth}.`,
+    );
   }
 
   if (filterWidth === MAX_FILTER_WIDTH - 1 && !exceedsWidthCap) {
@@ -340,16 +356,6 @@ function getColumnSqlExpr(col: ColumnIdentifierSpec): string {
   return getColumnSqlExpr(col.source);
 }
 
-function getColumnPythonExpr(col: ColumnIdentifierSpec): string {
-  if (col.kind === 'direct') {
-    return `Column.direct("${col.entityType}", "${col.refName}")`;
-  }
-  if (col.kind === 'transitive') {
-    return `Column.transitive(via=${getColumnPythonExpr(col.via)}, target=${getColumnPythonExpr(col.target)})`;
-  }
-  return `Column.id_resolving(${getColumnPythonExpr(col.source)})`;
-}
-
 function compileParameterizedSql(
   projectId: string,
   filters: StructuredFilterSpec[],
@@ -425,36 +431,6 @@ function compileParameterizedSql(
   ].join('\n');
 
   return { sql, params, indexPlan };
-}
-
-function buildSdkPythonCode(
-  projectId: string,
-  filters: StructuredFilterSpec[],
-  budget: SDKBudgetReport,
-): string {
-  const lines: string[] = [
-    'from uncountable_sdk import QueryBuilder, Column  # UncountablePythonSDK v0.0.217',
-    '',
-    `qb = QueryBuilder(entity="experiment", project_ref=${JSON.stringify(projectId)})`,
-  ];
-
-  for (const f of filters) {
-    const colExpr = getColumnPythonExpr(f.column);
-    const valRepr = JSON.stringify(f.value);
-    lines.push(`qb = qb.filter(${colExpr}, op=${JSON.stringify(f.operator)}, value=${valRepr})`);
-  }
-
-  if (budget.fetchPageAllowed) {
-    lines.push('page = qb.fetch_page(limit=100)  # Budget OK: single cursor page allowed');
-  } else if (budget.allAllowed) {
-    lines.push(
-      `rows = list(qb.all())  # Auto-splits into ${budget.splitRequestCount} requests (chunk <= ${budget.chunkSize ?? MAX_FILTER_VALUES})`,
-    );
-  } else {
-    lines.push('# BLOCKED: Reduce filter width/values to fit SDK v0.0.217 query limits before calling fetch_page() or all()');
-  }
-
-  return lines.join('\n');
 }
 
 function experimentMatchesFilter(
@@ -666,7 +642,7 @@ export function planStructuredQuery(
 
   const sdkBudget = validateSdkQueryBudget(filters);
   const { sql, params, indexPlan } = compileParameterizedSql(project.id, filters);
-  const sdkPythonCode = buildSdkPythonCode(project.id, filters, sdkBudget);
+  const sdkPythonCode = buildSdkQueryCode(filters, sdkBudget);
 
   const matchingExperiments = project.experiments.filter((exp) => {
     const calcEval = evaluateProjectCalculations(project, exp);

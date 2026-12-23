@@ -7,7 +7,7 @@ Mirrors all 5 TypeScript modules bit-for-bit:
   2. Two-Phase Simplex LP solver + 6 Uncountable KB diagnostics + IIS + verified relaxations
   3. ANYinstrument deterministic delimiter/unit/censor/curve parser
   4. RBF Gaussian Process regressor (Cholesky + exact LOO CV) + Halton simplex Bayesian optimizer
-  5. UncountablePythonSDK v0.0.217 QueryBuilder budget validator, NL parser, SQL compiler & Objective Search
+  5. UncountablePythonSDK v0.0.221 QueryBuilder budget validator, NL parser, SQL compiler & Objective Search
 
 Run `--eval` to execute all 56 shared eval cases and print the bit-exact PARITY_SHA256 digest.
 """
@@ -22,6 +22,8 @@ import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+
+from sdk_codegen import build_sdk_query_code, build_sdk_upload_code, is_datetime_filter
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SHARED_DIR = ROOT_DIR / "shared"
@@ -2152,26 +2154,7 @@ def parse_instrument_export(raw_text: str, project: Optional[Dict[str, Any]] = N
         "columnMappings": column_mappings,
     }
 
-    project_slug = project["id"] if project else "formulation-project"
-    sdk_snippet = "\n".join(
-        [
-            "from pathlib import Path",
-            "from uncountable_sdk import UncountableClient  # UncountablePythonSDK v0.0.217",
-            "",
-            "# Note: explicitly expand ~ because SDK v0.0.217 invoke_uploader passes raw path strings",
-            f'export_path = Path("~/lab_exports/{project_slug}_export.csv").expanduser().resolve()',
-            "",
-            "client = UncountableClient.from_env()",
-            "response = client.invoke_uploader(",
-            f'    project_ref="{project_slug}",',
-            "    file_path=str(export_path),",
-            f"    delimiter={json.dumps(delim_char)},",
-            f"    decimal_separator={json.dumps(decimal_sep)},",
-            f"    skip_preamble_lines={len(preamble_lines)},",
-            f"    curve_mode={'True' if has_curve_data else 'False'},",
-            ")",
-        ]
-    )
+    sdk_snippet = build_sdk_upload_code(project["id"] if project else "formulation-project")
 
     return {
         "delimiter": delim_char,
@@ -2859,7 +2842,7 @@ def run_bayesian_suggest(
 
 
 # =============================================================================
-# 5. Structured Query Planner & SDK v0.0.217 Budget Validator
+# 5. Structured Query Planner & SDK v0.0.221 Budget Validator
 # =============================================================================
 
 MAX_FILTER_VALUES = 50
@@ -2867,7 +2850,10 @@ MAX_TOTAL_FILTER_VALUES = 100
 MAX_FILTER_WIDTH = 10
 CURSOR_FILTER_VALUE_COUNT = 1
 CURSOR_FILTER_WIDTH = 1
+RANGE_FILTER_VALUE_COUNT = 2
 MAX_SPLIT_REQUESTS = 100
+# From the fetch_listing endpoint description in the same package
+MAX_TRANSITIVE_DEPTH = 3
 
 
 def compute_column_width(col: Dict[str, Any]) -> int:
@@ -2879,7 +2865,17 @@ def compute_column_width(col: Dict[str, Any]) -> int:
     return compute_column_width(col["source"])
 
 
+def _transitive_depth(col: Dict[str, Any]) -> int:
+    if col["kind"] == "direct":
+        return 0
+    if col["kind"] == "id_resolving":
+        return _transitive_depth(col["source"])
+    return 1 + max(_transitive_depth(col["via"]), _transitive_depth(col["target"]))
+
+
 def validate_sdk_query_budget(filters: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Mirrors the SDK's two code paths. fetch_page() reserves room for its cursor, while all()
+    does not, and all() splits long includes filters instead of rejecting them."""
     scalar_count = 0
     includes_sizes: List[int] = []
     filter_width = 0
@@ -2890,12 +2886,10 @@ def validate_sdk_query_budget(filters: List[Dict[str, Any]]) -> Dict[str, Any]:
         filter_width += compute_column_width(f["column"])
         op = f["operator"]
         val = f["value"]
-        if op == "includes":
-            includes_sizes.append(len(val) if isinstance(val, list) else 1)
-        elif op == "datetime_range":
-            scalar_count += len(val) if isinstance(val, list) else 2
+        if op == "includes" and isinstance(val, list):
+            includes_sizes.append(len(val))
         else:
-            scalar_count += 1
+            scalar_count += RANGE_FILTER_VALUE_COUNT if is_datetime_filter(f) else 1
 
     total_value_count = scalar_count + sum(includes_sizes)
     total_with_cursor = total_value_count + CURSOR_FILTER_VALUE_COUNT
@@ -2921,37 +2915,45 @@ def validate_sdk_query_budget(filters: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     fetch_page_allowed = not exceeds_per_filter and not exceeds_total and not exceeds_width
 
+    # QueryBuilder.all() splits includes filters, and sends no cursor
     split_request_count = 1
     chunk_size: Optional[int] = None
-    all_allowed = not exceeds_width
+    all_allowed = True
 
-    if not includes_sizes:
-        if exceeds_total:
-            all_allowed = False
-    else:
-        remaining = MAX_TOTAL_FILTER_VALUES - (scalar_count + CURSOR_FILTER_VALUE_COUNT)
-        if remaining < len(includes_sizes):
+    if filter_width > MAX_FILTER_WIDTH:
+        all_allowed = False
+        errors.append(
+            f"all() does not check width before sending, but the API allows {MAX_FILTER_WIDTH} and these filters are {filter_width} wide."
+        )
+    if total_value_count > MAX_TOTAL_FILTER_VALUES or exceeds_per_filter:
+        chunk = (
+            min(MAX_FILTER_VALUES, (MAX_TOTAL_FILTER_VALUES - scalar_count) // len(includes_sizes))
+            if includes_sizes
+            else 0
+        )
+        if chunk < 1:
             all_allowed = False
             errors.append(
-                f"Scalar filter values ({scalar_count}) + cursor ({CURSOR_FILTER_VALUE_COUNT}) leave insufficient budget ({remaining}) to split {len(includes_sizes)} includes filter(s)."
+                f"all() cannot split these filters under the {MAX_TOTAL_FILTER_VALUES} total values the API allows."
             )
         else:
-            cap_per = min(MAX_FILTER_VALUES, remaining // len(includes_sizes))
-            if exceeds_per_filter or exceeds_total:
-                chunk_size = cap_per
-                product = 1
-                for sz in includes_sizes:
-                    product *= max(1, math.ceil(sz / cap_per))
-                split_request_count = product
-                if split_request_count > MAX_SPLIT_REQUESTS:
-                    all_allowed = False
-                    errors.append(
-                        f"Cartesian split of includes filters requires {split_request_count} requests, exceeding _MAX_SPLIT_REQUESTS ({MAX_SPLIT_REQUESTS}) guard."
-                    )
-                elif all_allowed:
-                    warnings.append(
-                        f"fetch_page() rejected; QueryBuilder.all() will automatically split into {split_request_count} sequential requests (chunk size <= {cap_per})."
-                    )
+            chunk_size = chunk
+            split_request_count = math.prod(math.ceil(size / chunk) for size in includes_sizes)
+            if split_request_count > MAX_SPLIT_REQUESTS:
+                all_allowed = False
+                errors.append(
+                    f"all() would need {split_request_count} requests to split these filters, over the SDK limit of {MAX_SPLIT_REQUESTS}."
+                )
+            elif all_allowed:
+                warnings.append(
+                    f"fetch_page() rejects these filters, so all() splits them into {split_request_count} requests of up to {chunk} values per includes filter."
+                )
+
+    depth = max((_transitive_depth(f["column"]) for f in filters), default=0)
+    if depth > MAX_TRANSITIVE_DEPTH:
+        warnings.append(
+            f"The fetch_listing docs limit columns to a transitive depth of {MAX_TRANSITIVE_DEPTH}, and one of these nests {depth}."
+        )
 
     if filter_width == MAX_FILTER_WIDTH - 1 and not exceeds_width:
         warnings.append(
@@ -3176,14 +3178,6 @@ def _col_sql_expr(col: Dict[str, Any]) -> str:
         return f"l.{t_ref}"
     return _col_sql_expr(col["source"])
 
-
-def _col_py_expr(col: Dict[str, Any]) -> str:
-    kind = col["kind"]
-    if kind == "direct":
-        return f'Column.direct("{col["entityType"]}", "{col["refName"]}")'
-    if kind == "transitive":
-        return f"Column.transitive(via={_col_py_expr(col['via'])}, target={_col_py_expr(col['target'])})"
-    return f"Column.id_resolving({_col_py_expr(col['source'])})"
 
 
 def _compile_sql(project_id: str, filters: List[Dict[str, Any]]) -> Tuple[str, List[Any], List[str]]:
@@ -3422,22 +3416,6 @@ def plan_structured_query(
     sdk_budget = validate_sdk_query_budget(filters)
     sql, params, index_plan = _compile_sql(project["id"], filters)
 
-    py_lines = [
-        "from uncountable_sdk import QueryBuilder, Column  # UncountablePythonSDK v0.0.217",
-        "",
-        f'qb = QueryBuilder(entity="experiment", project_ref={json.dumps(project["id"])})',
-    ]
-    for f in filters:
-        py_lines.append(f'qb = qb.filter({_col_py_expr(f["column"])}, op={json.dumps(f["operator"])}, value={json.dumps(f["value"])})')
-    if sdk_budget["fetchPageAllowed"]:
-        py_lines.append("page = qb.fetch_page(limit=100)  # Budget OK: single cursor page allowed")
-    elif sdk_budget["allAllowed"]:
-        py_lines.append(
-            f"rows = list(qb.all())  # Auto-splits into {sdk_budget['splitRequestCount']} requests (chunk <= {sdk_budget['chunkSize'] or MAX_FILTER_VALUES})"
-        )
-    else:
-        py_lines.append("# BLOCKED: Reduce filter width/values to fit SDK v0.0.217 query limits before calling fetch_page() or all()")
-
     matching = []
     for exp in project["experiments"]:
         ce = evaluate_project_calculations(project, exp)
@@ -3453,7 +3431,7 @@ def plan_structured_query(
         "compiledSql": sql,
         "sqlParams": params,
         "estimatedIndexPlan": index_plan,
-        "sdkPythonCode": "\n".join(py_lines),
+        "sdkPythonCode": build_sdk_query_code(filters, sdk_budget),
         "matchedExperiments": matched_ranked,
     }
 

@@ -26,6 +26,7 @@ import type {
   ProjectDataset,
   StructuredFilterSpec,
 } from '../engine';
+import { SDK_VERSION } from '../engine/sdkCodegen';
 
 interface QueryPlannerTabProps {
   project: ProjectDataset;
@@ -277,15 +278,15 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
           <div>
             <h2 className="panel-title">
               <Search size={16} />
-              Structured Query Planner &amp; UncountablePythonSDK v0.0.217 Budget Guard
+              Structured Query Planner &amp; UncountablePythonSDK v{SDK_VERSION} Budget Guard
             </h2>
             <p className="panel-subtitle">
               Translates natural-language R&amp;D queries into parameterized PostgreSQL SQL,
-              transitive entity joins, Objective Search rankings, and exact SDK v0.0.217 filter
-              budget checks.
+              transitive entity joins, Objective Search rankings, and the filter
+              limits that UncountablePythonSDK v{SDK_VERSION} enforces.
             </p>
           </div>
-          <span className="badge badge-navy mono">SDK v0.0.217 Caps Active</span>
+          <span className="badge badge-navy mono">SDK v{SDK_VERSION} Caps Active</span>
         </div>
 
         <div className="panel-body stack-md">
@@ -327,7 +328,7 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
         </div>
       </section>
 
-      {/* Filter Chip Builder + SDK v0.0.217 Budget & Width Gauges */}
+      {/* Filter Chip Builder + SDK Budget & Width Gauges */}
       <div className="split-layout-balanced">
         {/* Left: Interactive Filter Chip Builder */}
         <section className="panel">
@@ -526,10 +527,10 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
           </div>
         </section>
 
-        {/* Right: SDK v0.0.217 Budget & Width Gauges */}
+        {/* Right: SDK Budget & Width Gauges */}
         <section className="panel">
           <div className="panel-header panel-header-navy">
-            <h3 className="panel-title">SDK v0.0.217 Budget &amp; Filter Width Telemetry</h3>
+            <h3 className="panel-title">SDK v{SDK_VERSION} Budget &amp; Filter Width Telemetry</h3>
             <span className="badge badge-info mono">Cursor +1 Reserved</span>
           </div>
 
@@ -692,7 +693,7 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
                 <div className="banner-content">
                   <CheckCircle2 size={15} style={{ flexShrink: 0, marginTop: 2 }} />
                   <span style={{ fontSize: 12.5 }}>
-                    Query fits comfortably within UncountablePythonSDK v0.0.217 single-request
+                    Query fits comfortably within UncountablePythonSDK v{SDK_VERSION} single-request
                     caps.
                   </span>
                 </div>
@@ -708,7 +709,7 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
           <div className="panel-header">
             <h3 className="panel-title">
               <Database size={15} />
-              Parameterized PostgreSQL SQL &amp; Index Plan
+              PostgreSQL SQL &amp; Index Plan (sample schema)
             </h3>
             <button
               type="button"
@@ -745,7 +746,7 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
 
             <div>
               <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--navy-900)', marginBottom: 4 }}>
-                Estimated PostgreSQL Index Plan
+                Indexes this query would want on the sample schema (not from EXPLAIN)
               </div>
               <div className="stack-sm" style={{ gap: 4 }}>
                 {queryPlan.estimatedIndexPlan.map((step, i) => (
@@ -773,7 +774,7 @@ export function QueryPlannerTab({ project, onJumpToExperiment }: QueryPlannerTab
           <div className="panel-header">
             <h3 className="panel-title">
               <Code2 size={15} />
-              Runnable UncountablePythonSDK QueryBuilder Code
+              QueryBuilder Code, Tested on UncountablePythonSDK v{SDK_VERSION}
             </h3>
             <button
               type="button"

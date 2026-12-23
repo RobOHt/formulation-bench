@@ -307,7 +307,7 @@ export interface MLSuggestResult {
   bestObservedExpId: string | null;
 }
 
-// --- Structured Query Planner & SDK v0.0.217 Budget Validator ---
+// --- Structured Query Planner & SDK v0.0.221 Budget Validator ---
 
 export type ColumnIdentifierSpec =
   | { kind: 'direct'; entityType: string; refName: string }

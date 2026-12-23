@@ -281,7 +281,7 @@ describe('Gaussian Process Regressor & Bayesian Optimizer', () => {
   });
 });
 
-describe('Structured Query Planner & SDK v0.0.217 Budget Validator', () => {
+describe('Structured Query Planner & SDK v0.0.221 Budget Validator', () => {
   it('validates recursive column width, cursor caps, chunk splitting, and SQL planning', () => {
     expect(computeColumnWidth({ kind: 'direct', entityType: 'experiment', refName: 'id' })).toBe(1);
     const trans = {

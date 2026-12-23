@@ -571,10 +571,10 @@
   {
     "id": "Q-05",
     "domain": "query_sdk",
-    "name": "fetch_page cursor room (+1) fails at filterWidth == 10 (10 + 1 = 11 > 10)",
+    "name": "width 10 leaves fetch_page no cursor room (10 + 1 = 11 > 10), all() sends no cursor so it still fits",
     "kind": "sdk_budget",
     "specPattern": "width_10",
-    "expected": { "filterWidth": 10, "filterWidthWithCursor": 11, "exceedsWidthCap": true, "fetchPageAllowed": false, "allAllowed": false }
+    "expected": { "filterWidth": 10, "filterWidthWithCursor": 11, "exceedsWidthCap": true, "fetchPageAllowed": false, "allAllowed": true }
   },
   {
     "id": "Q-06",
@@ -587,10 +587,10 @@
   {
     "id": "Q-07",
     "domain": "query_sdk",
-    "name": "fetch_page cursor room (+1) fails at totalValueCount == 100 (2x50 includes), all() splits into 4",
+    "name": "100 values (2x50 includes) leave fetch_page no cursor room, all() sends them as 1 request",
     "kind": "sdk_budget",
     "specPattern": "total_100_two_includes",
-    "expected": { "totalValueCount": 100, "totalValueCountWithCursor": 101, "fetchPageAllowed": false, "allAllowed": true, "splitRequestCount": 4 }
+    "expected": { "totalValueCount": 100, "totalValueCountWithCursor": 101, "fetchPageAllowed": false, "allAllowed": true, "splitRequestCount": 1 }
   },
   {
     "id": "Q-08",
@@ -603,10 +603,10 @@
   {
     "id": "Q-09",
     "domain": "query_sdk",
-    "name": "Cartesian split > 100 guard blocks 2x600 includes (169 requests > 100)",
+    "name": "Cartesian split > 100 guard blocks 2x600 includes (144 requests > 100)",
     "kind": "sdk_budget",
     "specPattern": "cartesian_2x600",
-    "expected": { "fetchPageAllowed": false, "allAllowed": false, "splitRequestCount": 169 }
+    "expected": { "fetchPageAllowed": false, "allAllowed": false, "splitRequestCount": 144 }
   },
   {
     "id": "Q-10",

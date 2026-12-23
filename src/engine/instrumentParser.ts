@@ -1,3 +1,4 @@
+import { buildSdkUploadCode } from './sdkCodegen';
 import type {
   ChannelDataType,
   CurveSeries,
@@ -714,24 +715,7 @@ export function parseInstrumentExport(
     columnMappings,
   };
 
-  const projectSlug = project?.id ?? 'formulation-project';
-  const sdkSnippet = [
-    'from pathlib import Path',
-    'from uncountable_sdk import UncountableClient  # UncountablePythonSDK v0.0.217',
-    '',
-    '# Note: explicitly expand ~ because SDK v0.0.217 invoke_uploader passes raw path strings',
-    `export_path = Path("~/lab_exports/${projectSlug}_export.csv").expanduser().resolve()`,
-    '',
-    'client = UncountableClient.from_env()',
-    'response = client.invoke_uploader(',
-    `    project_ref="${projectSlug}",`,
-    '    file_path=str(export_path),',
-    `    delimiter=${JSON.stringify(winningDelim.char)},`,
-    `    decimal_separator=${JSON.stringify(decimalSeparator)},`,
-    `    skip_preamble_lines=${preambleLines.length},`,
-    `    curve_mode=${hasCurveData ? 'True' : 'False'},`,
-    ')',
-  ].join('\n');
+  const sdkSnippet = buildSdkUploadCode(project?.id ?? 'formulation-project');
 
   return {
     delimiter: winningDelim.char,

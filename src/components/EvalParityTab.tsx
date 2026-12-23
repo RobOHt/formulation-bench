@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { runDeterministicEvalHarness } from '../engine';
 import type { EvalCaseOutcome, EvalHarnessReport } from '../engine';
+import { SDK_VERSION } from '../engine/sdkCodegen';
 
 const DOMAIN_META: Record<
   EvalCaseOutcome['domain'],
@@ -93,7 +94,7 @@ export function EvalParityTab() {
             </h2>
             <p className="panel-subtitle">
               Runs live in-browser across Formula AST, LP Simplex Solver &amp; KB Diagnostics,
-              ANYinstrument Uploader, Gaussian Process ML, and SDK v0.0.217 Query Budget validation.
+              ANYinstrument Uploader, Gaussian Process ML, and SDK v{SDK_VERSION} Query Budget validation.
             </p>
           </div>
           <div className="row-wrap">

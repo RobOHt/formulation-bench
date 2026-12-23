@@ -22,6 +22,7 @@ import { UploaderTab } from './components/UploaderTab';
 import { ExploreMlTab } from './components/ExploreMlTab';
 import { QueryPlannerTab } from './components/QueryPlannerTab';
 import { EvalParityTab } from './components/EvalParityTab';
+import { SDK_VERSION } from './engine/sdkCodegen';
 
 export type WorkspaceTabId = 'recipe' | 'uploader' | 'explore' | 'query' | 'eval';
 
@@ -413,7 +414,7 @@ export function App() {
         <div className="app-footer-inner">
           <span>
             <strong>FormulationBench</strong> — Deterministic LP Simplex Solver, ANYinstrument
-            Parser, RBF Gaussian Process BO &amp; SDK v0.0.217 Query Planner
+            Parser, RBF Gaussian Process BO &amp; SDK v{SDK_VERSION} Query Planner
           </span>
           <span className="mono">
             Active Project: {activeProject.name} ({activeProject.id})
